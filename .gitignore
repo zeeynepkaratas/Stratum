@@ -1,0 +1,21 @@
+# Python sanal ortami
+.venv/
+
+# Python gecici dosyalari
+__pycache__/
+*.pyc
+
+# Test ve kapsam dosyalari
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Paketleme ciktilari
+dist/
+build/
+*.egg-info/
+
+# Gizli ortam ayarlari
+.env
+.env.*
+!.env.example
