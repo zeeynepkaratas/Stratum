@@ -55,4 +55,40 @@ Stratum, Python projelerinin Git geçmişini inceleyerek mimari kural ihlallerin
 Geliştirme aşamasında - Faz 0
 
 
+## Kurulum
+
+Python 3.11 veya üzeri ve Git gereklidir.
+
+### Sanal ortam oluşturma
+
+```powershell
+python -m venv .venv
+```
+
+### Sanal ortamı etkinleştirme
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### Gerekli paketleri yükleme
+
+```powershell
+python -m pip install -e ".[dev]"
+```
+
+### Stratum'u çalıştırma
+
+```powershell
+stratum --help
+```
+
+### Testleri çalıştırma
+
+```powershell
+python -m pytest -v
+```
+
+Not: Mimari analiz özellikleri geliştirme aşamasındadır.
+
 

@@ -19,3 +19,8 @@ build/
 .env
 .env.*
 !.env.example
+# Stratum gecici analiz dosyalari
+.stratum-cache/
+
+# Otomatik olusturulan demo deposu
+examples/demo_repo/
