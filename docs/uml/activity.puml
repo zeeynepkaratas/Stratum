@@ -1,0 +1,43 @@
+
+@startuml
+title Stratum - Analiz Etkinlik Diyagrami
+
+start
+
+:Kullanici analiz komutunu verir;
+
+:Git deposu ve kurallari dogrula;
+
+if (Girdiler gecerli mi?) then (Evet)
+
+  :First-parent commit listesini al;
+
+  while (Incelenecek commit var mi?) is (Evet)
+
+    :Commit'in Python dosyalarini oku;
+
+    :AST ile import ifadelerini cikar;
+
+    :Yerel modul bagimliliklarini coz;
+
+    :Bagimlilik grafini olustur;
+
+    :Mimari kurallari degerlendir;
+
+    :Ihlal gecmisini guncelle;
+
+  endwhile (Hayir)
+
+  :Analiz raporunu olustur;
+
+  :Sonuclari kullaniciya goster;
+
+else (Hayir)
+
+  :Anlasilir hata mesaji goster;
+
+endif
+
+stop
+
+@enduml

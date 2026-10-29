@@ -1,0 +1,44 @@
+
+@startuml
+title Stratum - Ihlal Yasam Dongusu
+
+hide empty description
+
+state "Ilk incelenen commit" as Ilk
+state "Gorulmedi" as Yok
+state "Baslangicta mevcut" as Baseline
+state "Yeni" as Yeni
+state "Devam eden" as Devam
+state "Cozuldu" as Cozuldu
+state "Yeniden acildi" as Yeniden
+
+[*] --> Ilk
+
+Ilk --> Baseline : Ilk commit'te ihlal var
+Ilk --> Yok : Ilk commit'te ihlal yok
+
+Yok --> Yok : Hala yok
+Yok --> Yeni : Ilk kez ortaya cikti
+
+Baseline --> Devam : Ihlal devam ediyor
+Baseline --> Cozuldu : Ihlal kayboldu
+
+Yeni --> Devam : Ihlal devam ediyor
+Yeni --> Cozuldu : Ihlal kayboldu
+
+Devam --> Devam : Hala mevcut
+Devam --> Cozuldu : Artik mevcut degil
+
+Cozuldu --> Cozuldu : Hala yok
+Cozuldu --> Yeniden : Tekrar ortaya cikti
+
+Yeniden --> Devam : Ihlal devam ediyor
+Yeniden --> Cozuldu : Ihlal tekrar kayboldu
+
+note right of Baseline
+  Bu ihlalin gercekte ilk
+  hangi commit'te ortaya
+  ciktigini bilmiyoruz.
+end note
+
+@enduml

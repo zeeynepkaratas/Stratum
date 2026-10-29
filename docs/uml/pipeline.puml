@@ -1,0 +1,29 @@
+
+@startuml
+title Stratum - Analiz Islem Hatti
+
+left to right direction
+skinparam componentStyle rectangle
+
+rectangle "CommitSource\nGit commit'lerini okur" as CS
+rectangle "ImportExtractor\nImport ifadelerini bulur" as IE
+rectangle "ModuleResolver\nModulleri cozer" as MR
+rectangle "GraphBuilder\nBagimlilik grafi kurar" as GB
+rectangle "RuleEngine\nKurallari kontrol eder" as RE
+rectangle "ViolationTracker\nIhlal gecmisini izler" as VT
+rectangle "Reporters\nSonuclari sunar" as RP
+
+CS --> IE : Commit verisi
+IE --> MR : Ham importlar
+MR --> GB : Modul bagimliliklari
+GB --> RE : Bagimlilik grafi
+RE --> VT : Ihlal adaylari
+VT --> RP : Ihlal olaylari
+
+note bottom of VT
+  Commit'ler arasinda ihlal
+  yasam dongusunu tutan
+  tek bilesendir.
+end note
+
+@enduml

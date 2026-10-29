@@ -1,0 +1,57 @@
+
+@startuml
+title Stratum - UML Sinif Diyagrami
+
+skinparam classAttributeIconSize 0
+top to bottom direction
+
+package "Domain" {
+
+  class CommitInfo {
+    +sha: str
+    +message: str
+  }
+
+  class Evidence {
+    +file_path: str
+    +line_number: int
+  }
+
+  class ModuleDependency {
+    +source_module: str
+    +target_module: str
+  }
+
+  class DependencyGraph
+
+  interface GraphRule {
+    +evaluate(graph: DependencyGraph)
+  }
+
+  class ViolationCandidate
+}
+
+package "Application" {
+
+  class AnalysisService
+  class RuleEngine
+  class ViolationTracker
+
+}
+
+DependencyGraph "1" o-- "0..*" ModuleDependency : contains
+
+ModuleDependency "1" o-- "0..*" Evidence : evidence
+
+GraphRule ..> DependencyGraph : evaluates
+GraphRule ..> ViolationCandidate : produces
+
+RuleEngine --> GraphRule : executes
+
+AnalysisService --> RuleEngine : uses
+AnalysisService --> ViolationTracker : uses
+
+ViolationTracker ..> CommitInfo : commit history
+ViolationTracker --> ViolationCandidate : tracks
+
+@enduml

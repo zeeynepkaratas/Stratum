@@ -1,0 +1,26 @@
+
+@startuml
+title Stratum - Kullanim Durumu Diyagrami
+
+left to right direction
+
+actor "Yazilim Gelistirici" as Dev
+actor "CI Sistemi" as CI
+
+rectangle "Stratum" {
+  usecase "U1: Mimari kural tanimla" as UC1
+  usecase "U2: Ihlalin olustugu commit'i bul" as UC2
+  usecase "U3: Ihlal gerekcesini incele" as UC3
+  usecase "U4: Ihlalin cozulmesini takip et" as UC4
+  usecase "U5: Otomatik mimari kontrol yap" as UC5
+}
+
+Dev -- UC1
+Dev -- UC2
+Dev -- UC3
+Dev -- UC4
+Dev -- UC5
+
+CI -- UC5
+
+@enduml

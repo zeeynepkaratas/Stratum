@@ -1,0 +1,53 @@
+
+@startuml
+title Stratum - Analiz Sira Diyagrami
+
+autonumber
+
+actor "Gelistirici" as User
+
+participant "CLI" as CLI
+participant "AnalysisService" as AS
+participant "CommitSource" as CS
+participant "ImportExtractor" as EX
+participant "ModuleResolver" as MR
+participant "GraphBuilder" as GB
+participant "RuleEngine" as RE
+participant "ViolationTracker" as VT
+participant "Reporter" as RP
+
+User -> CLI : analyze komutu
+CLI -> AS : analyze(repo, rules)
+
+AS -> CS : list_commits()
+CS --> AS : commit listesi
+
+loop Her commit icin
+
+  AS -> CS : get_python_files(commit)
+  CS --> AS : Python dosyalari
+
+  AS -> EX : extract(dosyalar)
+  EX --> AS : ham importlar
+
+  AS -> MR : resolve(importlar)
+  MR --> AS : modul bagimliliklari
+
+  AS -> GB : build(bagimliliklar)
+  GB --> AS : bagimlilik grafi
+
+  AS -> RE : evaluate(graf)
+  RE --> AS : ihlal adaylari
+
+  AS -> VT : update(commit, ihlal adaylari)
+  VT --> AS : ihlal olaylari
+
+end
+
+AS -> RP : write(tum olaylar)
+RP --> AS : rapor olusturuldu
+
+AS --> CLI : analiz tamamlandi
+CLI --> User : sonuc
+
+@enduml

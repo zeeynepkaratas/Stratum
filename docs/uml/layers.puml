@@ -1,0 +1,41 @@
+
+@startuml
+title Stratum - Katmanli Mimari
+
+skinparam componentStyle rectangle
+top to bottom direction
+
+package "Interface" {
+  [CLI / Composition Root] as CLI
+  [Reporters] as REPORTERS
+}
+
+package "Application" {
+  [AnalysisService] as APP
+  interface "External Ports" as PORTS
+  interface "Reporter Port" as REPORTER_PORT
+}
+
+package "Domain" {
+  [Models and Rules] as DOMAIN
+}
+
+package "Infrastructure" {
+  [Git, AST, YAML, Cache Adapters] as INFRA
+}
+
+CLI --> APP : uses
+APP --> DOMAIN : uses
+APP --> PORTS : depends on
+APP --> REPORTER_PORT : depends on
+
+INFRA ..|> PORTS : implements
+INFRA --> DOMAIN : uses
+
+REPORTERS ..|> REPORTER_PORT : implements
+
+CLI ..> INFRA : creates
+CLI ..> REPORTERS : creates
+
+@enduml
+

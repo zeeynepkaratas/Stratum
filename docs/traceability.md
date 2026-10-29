@@ -1,0 +1,70 @@
+
+# Stratum - Gereksinim Izlenebilirlik Matrisi
+
+## 1. Amac
+
+Bu belge islevsel gereksinimlerin planlanan
+yazilim bilesenleri ve otomatik testlerle
+eslestirilmesini saglar.
+
+## 2. Gereksinim - Bilesen - Test Matrisi
+
+| Gereksinim | Planlanan bilesen | Planlanan test |
+|---|---|---|
+| F01 | GitCommitSource, CLI | test_repository_validation.py |
+| F02 | GitCommitSource | test_first_parent.py |
+| F03 | GitCommitSource | test_git_tree.py |
+| F04 | AstImportExtractor | test_ast_imports.py |
+| F05 | ModuleResolver | test_module_resolver.py |
+| F06 | ModuleResolver | test_external_imports.py |
+| F07 | YamlRuleSource | test_yaml_rules.py |
+| F08 | RuleEngine, GraphRule | test_rule_engine.py |
+| F09 | ViolationTracker | test_violation_tracker.py |
+| F10 | Evidence, ViolationEvent, Reporter | test_violation_evidence.py |
+| F11 | ConsoleReporter, JsonReporter | test_reporters.py |
+| F12 | CLI check, stratum.yaml, CI | test_self_audit.py |
+
+Not: HTML raporu F11 kapsaminda planlanan
+istege bagli bir genisletmedir.
+
+Tablodaki dosya ve sinif isimleri hedeflenen
+tasarimi gostermektedir.
+
+Bu testlerin henuz yazildigi veya basariyla
+calistigi iddia edilmemektedir.
+
+## 3. Kullanici Hikayesi Eslesmeleri
+
+| Hikaye | Ilgili gereksinimler |
+|---|---|
+| U1 | F07, F08 |
+| U2 | F02, F03, F04, F08, F09 |
+| U3 | F04, F10, F11 |
+| U4 | F09, F11 |
+| U5 | F08, F12 |
+
+Bu tablo kullanici hikayeleriyle dogrudan
+iliski kurulan temel gereksinimleri gosterir.
+
+## 4. Mevcut Test Durumu
+
+Faz 0'da tests/test_smoke.py olusturulmustur.
+
+Bu test CLI yardim komutunun calistigini
+dogrulamak icindir.
+
+F01-F12 ozelliklerinin tamamlandigini
+kanitlamaz.
+
+## 5. Guncelleme Kurali
+
+Her gelistirme fazinin sonunda:
+
+1. Yeni yazilan siniflar matrise islenecektir.
+2. Gercek test dosyalari eklenecektir.
+3. Degisen gereksinimler kontrol edilecektir.
+4. UML diyagramlari kodla karsilastirilacaktir.
+5. Test edilmemis ozellikler tamamlandi olarak
+   isaretlenmeyecektir.
+
+Bu belge Faz 11'e kadar guncel tutulacaktir.
