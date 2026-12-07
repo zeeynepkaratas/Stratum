@@ -34,6 +34,9 @@ class CommitSource(Protocol):
 
 
 class ImportExtractor(Protocol):
+    @property
+    def schema_version(self) -> int: ...
+
     def extract(self, source: bytes, *, file_path: str) -> tuple[ImportReference, ...]:
         """Extract path-independent imports. Use the path for diagnostics only."""
         ...

@@ -8,6 +8,8 @@ from stratum.domain.models import ImportReference
 
 
 class AstImportExtractor:
+    schema_version = 1
+
     def extract(self, source: bytes, *, file_path: str) -> tuple[ImportReference, ...]:
         try:
             encoding, _ = detect_encoding(BytesIO(source).readline)

@@ -34,7 +34,7 @@ Stratum, Python projelerinin Git geçmişini inceleyerek mimari kural ihlallerin
 
 ## Proje Durumu
 
-Faz 5 — Python import çıkarımı, yerel modül çözümleme, bağımlılık grafı ve YAML ile iki mimari kural kodda hazır. Örnek katman ve kural tanımları [demo.yaml](demo.yaml) dosyasında. Şu aşamada CLI yardım komutunu sunuyor.
+Faz 6 — Python import çıkarımı, bağımlılık grafı, YAML kuralları, first-parent Git geçmişi ve ham import önbelleği hazır. Örnek katman ve kural tanımları [demo.yaml](demo.yaml) dosyasında. Şu aşamada CLI yardım komutunu sunuyor.
 
 Analiz statiktir. Fonksiyon içindeki ve `TYPE_CHECKING` altındaki import ifadeleri görülür. Dinamik import çağrıları kapsam dışıdır.
 

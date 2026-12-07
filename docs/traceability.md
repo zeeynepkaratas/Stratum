@@ -11,9 +11,9 @@ eslestirilmesini saglar.
 
 | Gereksinim | Planlanan bilesen | Planlanan test |
 |---|---|---|
-| F01 | GitCommitSource, CLI | test_repository_validation.py |
-| F02 | GitCommitSource | test_first_parent.py |
-| F03 | GitCommitSource | test_git_tree.py |
+| F01 | GitCommitSource, planlanan CLI | test_git_commit_source.py |
+| F02 | GitCommitSource | test_git_commit_source.py |
+| F03 | GitCommitSource | test_git_commit_source.py, test_disk_cache.py |
 | F04 | AstImportExtractor | test_ast_import_extractor.py |
 | F05 | ModuleResolver | test_module_resolver.py |
 | F06 | ModuleResolver | test_module_resolver.py |
@@ -33,6 +33,7 @@ tasarimi gostermektedir.
 F04-F06 satirlarindaki dosyalar Faz 3 testleridir.
 F08 satirindaki dosya Faz 4 graf ve kural testlerini icerir.
 F07 satirindaki dosya Faz 5 YAML dogrulama ve kapsam testlerini icerir.
+F01-F03 satirlarindaki dosyalar Faz 6 Git ve onbellek testlerini icerir. F01 icin CLI dogrulamasi Faz 8'de eklenecektir.
 Diger satirlar planlanan testleri gosterir.
 
 ## 3. Kullanici Hikayesi Eslesmeleri
