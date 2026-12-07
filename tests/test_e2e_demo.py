@@ -17,8 +17,9 @@ def _run(*args):
 def test_eight_commit_demo_matches_golden_events(tmp_path):
     demo = tmp_path / "demo"
     copy = tmp_path / "second demo"
-    for target in (demo, copy, demo):
-        built = _run(sys.executable, BUILDER, target)
+    reports = tmp_path / "reports"
+    for args in ((demo, "--report-dir", reports), (copy,), (demo,)):
+        built = _run(sys.executable, BUILDER, *args)
         assert built.returncode == 0, built.stderr
 
     first_head = _run("git", "-C", demo, "rev-parse", "HEAD")
@@ -31,6 +32,9 @@ def test_eight_commit_demo_matches_golden_events(tmp_path):
     result = _run(*base, "analyze", *arguments, "--format", "json")
     assert result.returncode == 0, result.stderr
     report = json.loads(result.stdout)
+    assert json.loads((reports / "demo.json").read_text(encoding="utf-8")) == report
+    assert (reports / "demo-console.txt").read_text(encoding="utf-8").count("[resolved]") == 2
+    assert 'id="report-data"' in (reports / "demo.html").read_text(encoding="utf-8")
     expected = json.loads((PROJECT_ROOT / "examples" / "expected_events.json").read_text(encoding="utf-8"))
 
     by_commit = defaultdict(list)

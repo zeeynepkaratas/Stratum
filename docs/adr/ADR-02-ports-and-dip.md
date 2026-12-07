@@ -99,13 +99,6 @@ Olumsuz:
 
 ## Dogrulama
 
-Ileriki fazlarda:
-
-- AnalysisService gercek Git deposu olmadan
-  test edilebilmelidir.
-- CommitSource icin alternatif test uygulamasi
-  kullanilabilmelidir.
-- Git erisim uygulamasi degistirildiginde
-  Domain ve Application kodlari degismemelidir.
-
-Bu belge uygulama oncesi mimari tasarimi tanimlar.
+`test_analysis_service.py`, AnalysisService'i bellek ici CommitSource
+ile gercek bir Git deposu acmadan calistirir. `test_self_audit.py`, Domain
+ile Infrastructure arasindaki yasak yonun raporlandigini dogrular.

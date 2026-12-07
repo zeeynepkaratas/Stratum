@@ -14,21 +14,30 @@ if (Girdiler gecerli mi?) then (Evet)
 
   while (Incelenecek commit var mi?) is (Evet)
 
-    :Commit'in Python dosyalarini oku;
+    :GitCommitSource ile Python blob yollarini al;
 
-    :AST ile import ifadelerini cikar;
+    :ModuleResolver dizinini kur ve
+    katman kapsamini hesapla;
 
-    :Yerel modul bagimliliklarini coz;
+    while (Dizinde kaynak kaldi mi?) is (Evet)
+      if (CommitImportReader onbellekte buldu mu?) then (Evet)
+        :Ham importlari kullan;
+      else (Hayir)
+        :Blobu oku ve AstImportExtractor ile ayristir;
+        :Onbellek etkinse ham importlari sakla;
+      endif
+      :Importu mevcut commit yoluna gore coz;
+    endwhile (Hayir)
 
-    :Bagimlilik grafini olustur;
+    :GraphBuilder ile bagimlilik grafini olustur;
 
-    :Mimari kurallari degerlendir;
+    :RuleEngine ile mimari kurallari degerlendir;
 
-    :Ihlal gecmisini guncelle;
+    :ViolationTracker ile ihlal olaylarini uret;
 
   endwhile (Hayir)
 
-  :Analiz raporunu olustur;
+  :ReportModel'i secilen Reporter ile bicimlendir;
 
   :Sonuclari kullaniciya goster;
 

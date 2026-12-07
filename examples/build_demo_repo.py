@@ -6,7 +6,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
-DEMO_ROOT = Path(__file__).resolve().parent / "demo_repo"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEMO_ROOT = PROJECT_ROOT / "examples" / "demo_repo"
 PACKAGE = "src/stratum_demo"
 DATA = 'def read():\n    return "Stratum demo"\n'
 SERVICE = "from ..data import db\n\n\ndef load():\n    return db.read()\n"
@@ -92,13 +93,29 @@ def build_demo(target: Path) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build the eight-commit Stratum demo repository.")
     parser.add_argument("target", type=Path, nargs="?", default=DEMO_ROOT)
+    parser.add_argument("--report-dir", type=Path, help="Analyze the demo and save console, JSON and HTML reports")
     args = parser.parse_args()
     try:
-        print(build_demo(args.target))
-    except (OSError, RuntimeError) as error:
+        repository = build_demo(args.target)
+        print(repository)
+        if args.report_dir is not None:
+            write_reports(repository, args.report_dir)
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"stratum demo: {error}", file=sys.stderr)
         return 2
     return 0
+
+
+def write_reports(repository: Path, directory: Path) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    rules = PROJECT_ROOT / "demo.yaml"
+    formats = {"console": "demo-console.txt", "json": "demo.json", "html": "demo.html"}
+    for report_format, filename in formats.items():
+        subprocess.run(
+            (sys.executable, "-m", "stratum.interface.main", "analyze", "--repo", str(repository),
+             "--rules", str(rules), "--no-cache", "--format", report_format, "--output", str(directory / filename)),
+            check=True,
+        )
 
 
 if __name__ == "__main__":

@@ -76,11 +76,6 @@ Olumsuz:
 
 ## Doğrulama
 
-İleriki fazlarda:
-- Her analiz aşaması ayrı test edilecektir.
-- AnalysisService iş akışı test edilecektir.
-- İhlal geçmişi ViolationTracker testleriyle
-  doğrulanacaktır.
-
-Bu ADR bir tasarım kararıdır.
-İlgili uygulama kodları henüz tamamlanmamıştır.
+`test_analysis_service.py` gerçek Git geçmişi ve bellek içi kaynakla
+analiz akışını doğrular. `test_violation_tracker.py` ihlal olaylarını,
+`test_e2e_demo.py` sekiz commitlik terminal demosunu doğrular.

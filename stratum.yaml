@@ -1,0 +1,68 @@
+surum: 1
+paket_kokleri: ["src"]
+katmanlar:
+  paket: ["stratum"]
+  domain: ["stratum.domain", "stratum.domain.*"]
+  application: ["stratum.application", "stratum.application.*"]
+  infrastructure: ["stratum.infrastructure", "stratum.infrastructure.*"]
+  interface: ["stratum.interface", "stratum.interface.*"]
+kurallar:
+  - id: SA01
+    tur: yasak_bagimlilik
+    kaynak_katman: domain
+    hedef_katman: application
+    gerekce: "Alan kuralları uygulama akışından bağımsızdır."
+    duzeltme: "Uygulama akışını Application katmanında kur."
+  - id: SA02
+    tur: yasak_bagimlilik
+    kaynak_katman: domain
+    hedef_katman: infrastructure
+    gerekce: "Domain somut Git, YAML ve disk adaptörlerine bağımlı olamaz."
+    duzeltme: "Teknik işlemi bir Application portundan çağır."
+  - id: SA03
+    tur: yasak_bagimlilik
+    kaynak_katman: domain
+    hedef_katman: interface
+    gerekce: "Alan kuralları CLI ve raporlayıcılardan bağımsızdır."
+    duzeltme: "Sunum kodunu Interface katmanında tut."
+  - id: SA04
+    tur: yasak_bagimlilik
+    kaynak_katman: application
+    hedef_katman: infrastructure
+    gerekce: "Analiz servisi somut adaptörler yerine kendi portlarına dayanır."
+    duzeltme: "Adaptörü Interface katmanındaki composition root üzerinden bağla."
+  - id: SA05
+    tur: yasak_bagimlilik
+    kaynak_katman: application
+    hedef_katman: interface
+    gerekce: "Uygulama akışı sunum katmanından bağımsızdır."
+    duzeltme: "Sonucu Application rapor modeliyle döndür."
+  - id: SA06
+    tur: yasak_bagimlilik
+    kaynak_katman: infrastructure
+    hedef_katman: interface
+    gerekce: "Adaptörlerin CLI veya raporlayıcıları çağırması bağımlılık yönünü tersine çevirir."
+    duzeltme: "Çağrıyı bir port sözleşmesi veya composition root üzerinden düzenle."
+  - id: SA07
+    tur: yasak_bagimlilik
+    kaynak_katman: interface
+    hedef_katman: infrastructure
+    istisna_kaynak_moduller: ["stratum.interface.main"]
+    gerekce: "Somut adaptörler yalnızca CLI composition root içinde bağlanır."
+    duzeltme: "Adaptör oluşturmayı stratum.interface.main modülüne taşı."
+  - id: SA08
+    tur: yasak_bagimlilik
+    kaynak_katman: interface
+    hedef_katman: domain
+    gerekce: "Sunum ve komutlar Application sözleşmelerinden beslenir."
+    duzeltme: "Application rapor modelini veya giriş noktasını kullan."
+  - id: SA09
+    tur: yasak_bagimlilik
+    kaynak_katman: domain
+    hedef_katman: paket
+    gerekce: "Paket kökü yalnızca dağıtım yapısını temsil eder."
+    duzeltme: "Alan ihtiyaçlarını Domain içindeki uygun modele taşı."
+  - id: SA10
+    tur: dongu_yasagi
+    gerekce: "Karşılıklı modül bağımlılıkları değişiklikleri yalıtmayı zorlaştırır."
+    duzeltme: "Döngüyü bir port veya sorumluluk ayrımıyla kır."

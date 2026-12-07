@@ -7,13 +7,14 @@ top to bottom direction
 
 package "Interface" {
   [CLI / Composition Root] as CLI
-  [Reporters] as REPORTERS
+  [ConsoleReporter / JsonReporter / HtmlReporter] as REPORTERS
 }
 
 package "Application" {
   [AnalysisService] as APP
-  interface "External Ports" as PORTS
-  interface "Reporter Port" as REPORTER_PORT
+  interface "CommitSource / ImportExtractor / RuleSource / ParseCache" as PORTS
+  interface "Reporter" as REPORTER_PORT
+  [ReportModel] as MODEL
 }
 
 package "Domain" {
@@ -21,18 +22,20 @@ package "Domain" {
 }
 
 package "Infrastructure" {
-  [Git, AST, YAML, Cache Adapters] as INFRA
+  [GitCommitSource / AstImportExtractor / YamlRuleSource / DiskParseCache] as INFRA
 }
 
 CLI --> APP : uses
 APP --> DOMAIN : uses
 APP --> PORTS : depends on
-APP --> REPORTER_PORT : depends on
+APP --> MODEL : builds
+CLI ..> REPORTER_PORT : renders via
 
 INFRA ..|> PORTS : implements
 INFRA --> DOMAIN : uses
 
 REPORTERS ..|> REPORTER_PORT : implements
+REPORTERS --> MODEL : reads
 
 CLI ..> INFRA : creates
 CLI ..> REPORTERS : creates

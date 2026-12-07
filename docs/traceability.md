@@ -22,7 +22,7 @@ eslestirilmesini saglar.
 | F09 | ViolationTracker, AnalysisService | test_violation_tracker.py, test_analysis_service.py, test_e2e_demo.py |
 | F10 | Evidence, ViolationEvent, ReportModel | test_violation_tracker.py, test_analysis_service.py |
 | F11 | ConsoleReporter, JsonReporter, HtmlReporter | test_cli.py, test_e2e_demo.py, test_html_reporter.py |
-| F12 | CLI check, stratum.yaml, CI | test_self_audit.py |
+| F12 | CLI check, stratum.yaml, CI | test_self_audit.py, .github/workflows/ci.yml |
 
 HTML raporu F11 kapsaminda Faz 10'da eklendi. Tarayici dogrulamasi
 `docs/offline-report-check.md` belgesinde kayitlidir.
@@ -37,6 +37,7 @@ F01-F03 satirlarindaki dosyalar Faz 6 Git ve onbellek testlerini icerir.
 F09-F10 satirlarindaki dosyalar Faz 7 olay, kanit ve analiz servisi testlerini icerir.
 `test_cli.py` Faz 8'de F01 ve F11 icin terminal cikisini, UTF-8 JSON sozlesmesini ve donus kodlarini dogrular.
 `test_e2e_demo.py` Faz 9'da sekiz commitin beklenen olaylarini ve son commitin temiz oldugunu dogrular.
+`test_self_audit.py` Faz 11'de katman kapsamini ve Domain'den Infrastructure'a eklenen kontrol importunun yakalandigini dogrular.
 Diger satirlar planlanan testleri gosterir.
 
 ## 3. Kullanici Hikayesi Eslesmeleri
@@ -73,4 +74,4 @@ Her gelistirme fazinin sonunda:
 5. Test edilmemis ozellikler tamamlandi olarak
    isaretlenmeyecektir.
 
-Bu belge Faz 11'e kadar guncel tutulacaktir.
+Bu matris v1.0 teslimini temel alir.

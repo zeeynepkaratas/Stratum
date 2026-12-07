@@ -34,7 +34,7 @@ Stratum, Python projelerinin Git geçmişini inceleyerek mimari kural ihlallerin
 
 ## Proje Durumu
 
-Faz 10 — Sekiz commitlik demonun konsol, JSON ve çevrimdışı HTML raporları hazır. HTML raporunda commit seçerek bağımlılık grafı ve kaynak kanıtı incelenebilir.
+v1.0 — Sekiz commitlik demo, konsol/JSON/çevrimdışı HTML raporları ve Stratum'un kendi mimarisini denetleyen kurallar hazır.
 
 Analiz statiktir. Fonksiyon içindeki ve `TYPE_CHECKING` altındaki import ifadeleri görülür. Dinamik import çağrıları kapsam dışıdır.
 
@@ -86,6 +86,12 @@ Katman ve kural tanımları için [demo.yaml](demo.yaml) dosyasını kullan. Des
 Projenin kök dizininde çalıştır:
 
 ```powershell
+python examples/build_demo_repo.py --report-dir examples/demo_repo/reports
+```
+
+Bu komut depoyu ve üç raporu üretir. Komutları ayrı ayrı çalıştırmak için:
+
+```powershell
 python examples/build_demo_repo.py
 stratum analyze --repo examples/demo_repo --rules demo.yaml
 stratum analyze --repo examples/demo_repo --rules demo.yaml --format json --output rapor.json
@@ -96,6 +102,21 @@ stratum check --repo examples/demo_repo --rules demo.yaml
 K1 yasak bağımlılığı 4. commit'te başlar ve 7. commit'te çözülür. K2 servis döngüsü 6. commit'te başlar ve 8. commit'te çözülür. Son commit'te `check` çıkış kodu `0` döndürür. Farklı bir klasör için `python examples/build_demo_repo.py YENI_KLASOR` kullan.
 
 [Beklenen olaylar](examples/expected_events.json) · [Örnek konsol çıktısı](docs/demo-logs/console.txt) · [Örnek JSON raporu](docs/demo-logs/report.json) · [Örnek HTML raporu](reports/demo.html) · [Çevrimdışı tarayıcı kontrolü](docs/offline-report-check.md) · [Performans ölçümü](docs/performance.md)
+
+### Mimariyi kodla karşılaştırma
+
+| UML | Kod | Kontrol |
+|---|---|---|
+| [Bileşen](docs/uml/component.puml) | [Portlar](src/stratum/application/ports.py), [CLI bileşimi](src/stratum/interface/main.py) | [Self-audit](tests/test_self_audit.py) |
+| [Sınıf](docs/uml/class.puml) | [Domain modelleri](src/stratum/domain/models.py), [Kurallar](src/stratum/domain/rules) | [Kural motoru](tests/test_rule_engine.py) |
+| [Sıra](docs/uml/sequence.puml) | [AnalysisService](src/stratum/application/analysis_service.py) | [Analiz akışı](tests/test_analysis_service.py) |
+| [Durum](docs/uml/state.puml) | [ViolationTracker](src/stratum/application/violation_tracker.py) | [Olay geçişleri](tests/test_violation_tracker.py) |
+| [Etkinlik](docs/uml/activity.puml) | [CommitImportReader](src/stratum/application/commit_import_reader.py), [DiskParseCache](src/stratum/infrastructure/disk_parse_cache.py) | [Önbellek ve dosya taşıma](tests/test_disk_cache.py) |
+| [Kullanım durumu](docs/uml/use-case.puml) | [analyze ve check](src/stratum/interface/main.py) | [Terminal](tests/test_cli.py), [Sekiz commit demo](tests/test_e2e_demo.py) |
+
+Stratum'un kendi kaynaklarını denetlemek için `stratum check --repo . --rules stratum.yaml --no-cache` çalıştır. GitHub Actions, Linux ve Windows üzerinde testleri ve bu komutu çalıştırır. Testte oluşturulan geçici dalda kasıtlı Domain → Infrastructure importu `SA02` kuralını ve çıkış kodu `1`i tetikler. Temiz depoda kapsamın tam olduğu ayrıca doğrulanır.
+
+[11 mimari karar](docs/adr) · [Analiz sınırları](docs/limitations.md) · [Teslim listesi](releases/v1.0/README.md) · [Sunum](docs/presentation/Stratum-v1.0-Sunum.pptx)
 
 ### Testleri çalıştırma
 

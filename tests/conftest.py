@@ -47,4 +47,6 @@ def git_repo(tmp_path):
 
     run("init", "--initial-branch=main")
     run("config", "core.autocrlf", "false")
+    if os.name == "nt":
+        run("config", "core.longpaths", "true")
     return path, run

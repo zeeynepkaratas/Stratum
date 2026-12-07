@@ -9,10 +9,10 @@ actor "CI Sistemi" as CI
 
 rectangle "Stratum" {
   usecase "U1: Mimari kural tanimla" as UC1
-  usecase "U2: Ihlalin olustugu commit'i bul" as UC2
-  usecase "U3: Ihlal gerekcesini incele" as UC3
-  usecase "U4: Ihlalin cozulmesini takip et" as UC4
-  usecase "U5: Otomatik mimari kontrol yap" as UC5
+  usecase "U2: Gecmiste ihlali bul [analyze]" as UC2
+  usecase "U3: Rapor ve kaynak kanitini incele" as UC3
+  usecase "U4: Cozulme ve yeniden acilmayi izle" as UC4
+  usecase "U5: Commit'i denetle [check]" as UC5
 }
 
 Dev -- UC1
@@ -22,5 +22,6 @@ Dev -- UC4
 Dev -- UC5
 
 CI -- UC5
+UC4 ..> UC2 : <<extend>>
 
 @enduml

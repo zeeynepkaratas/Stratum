@@ -100,8 +100,7 @@ Olumsuz:
 
 ## Dogrulama
 
-Ileriki fazlarda:
-- And, Or ve Not kosullari test edilecektir.
-- Yasak bagimlilik kurali test edilecektir.
-- SCC tabanli dongu kurali test edilecektir.
-- Yeni kural ekleme senaryosu dogrulanacaktir.
+`test_rule_engine.py` And, Or ve Not kosullarini, yasak bagimliliklari,
+SCC gruplarini ve yeni bir GraphRule'un ayni kural motorunda
+calistirilmasini dogrular. `test_yaml_rule_source.py` kayit ve dogrulama
+adimlarini kapsar.

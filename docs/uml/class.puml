@@ -80,6 +80,9 @@ package "Application" {
 
   interface CommitSource
   interface ImportExtractor
+  interface RuleSource
+  interface ParseCache
+  interface Reporter
   class AnalysisService
   class CommitImportReader
   class CommitReport
@@ -123,7 +126,10 @@ AnalysisService --> CommitSource : uses
 AnalysisService --> CommitImportReader : uses
 CommitImportReader --> CommitSource : reads blobs
 CommitImportReader --> ImportExtractor : extracts
+CommitImportReader --> ParseCache : optional cache
+AnalysisService --> RuleSource : loads rules
 AnalysisService ..> ReportModel : returns
+Reporter ..> ReportModel : renders
 ReportModel "1" *-- "0..*" CommitReport
 CommitReport --> "0..*" ViolationEvent
 
