@@ -37,9 +37,11 @@ Statik olarak belirsiz kalan importlar icin
 yaniltici kesinlik iddiasinda bulunulmaz.
 
 `from pkg import name` icin yerel alt modul varsa o secilir.
-Yalnizca `pkg` bulunursa arac ona bagimlilik kurar ve
-hedef secimini uyari olarak bildirir. Katman kurallari
-icin yalnizca incelenen goruntudeki Python modulleri kullanilir.
+`pkg` bir paketse ve alt modul bulunamazsa arac bagimliligi
+pakete kaydeder ve hedef secimini uyari olarak bildirir.
+`pkg` bir Python dosyasina karsilik geliyorsa bagimlilik o
+module yazilir. Katman kurallari incelenen goruntudeki
+Python modullerini kullanir.
 
 ## 4. Git Gecmisi
 

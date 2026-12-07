@@ -85,7 +85,7 @@ class ModuleResolver:
             return None, None
         if base == source.name and reference.level and reference.module is None:
             return None, f"{reference.name} may be a name in the current package"
-        if reference.name == "*":
+        if reference.name == "*" or not base_module.is_package:
             return base, None
         return base, f"{reference.name} did not resolve to a submodule; using {base}"
 

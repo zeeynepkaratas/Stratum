@@ -35,6 +35,7 @@ def test_stratum_covers_its_own_modules_and_catches_a_reverse_import(git_repo):
     assert coverage["matched_modules"] == coverage["total_modules"]
     assert coverage["unmatched_modules"] == []
     assert payload["events"] == []
+    assert payload["warnings"] == []
 
     git("switch", "-c", "negative-control")
     (package / "domain" / "architecture_probe.py").write_text(

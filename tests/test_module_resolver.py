@@ -51,6 +51,16 @@ def test_package_wins_over_same_name_file_in_same_root():
     assert resolver.resolve("app.py", imports).dependencies[0].target_module == "pkg.child"
 
 
+def test_resolves_symbols_from_plain_modules_without_a_package_warning():
+    resolver = ModuleResolver(("pkg/models.py", "pkg/view.py"))
+    imports = AstImportExtractor().extract(b"from pkg.models import Entry\n", file_path="pkg/view.py")
+
+    result = resolver.resolve("pkg/view.py", imports)
+
+    assert [item.target_module for item in result.dependencies] == ["pkg.models"]
+    assert result.warnings == ()
+
+
 def test_resolves_same_raw_relative_import_against_each_snapshot_path():
     resolver = ModuleResolver(("pkg/a/view.py", "pkg/a/db.py", "pkg/b/view.py", "pkg/b/db.py"))
     imports = AstImportExtractor().extract(b"from . import db\n", file_path="pkg/a/view.py")
