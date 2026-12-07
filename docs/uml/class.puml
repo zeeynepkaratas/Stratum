@@ -80,10 +80,13 @@ package "Application" {
 
   interface CommitSource
   interface ImportExtractor
-  class AnalysisService <<planned>>
+  class AnalysisService
+  class CommitImportReader
+  class CommitReport
+  class ReportModel
   class GraphBuilder
   class RuleEngine
-  class ViolationTracker <<planned>>
+  class ViolationTracker
 
 }
 
@@ -117,7 +120,12 @@ AnalysisService --> RuleEngine : uses
 AnalysisService --> GraphBuilder : uses
 AnalysisService --> ViolationTracker : uses
 AnalysisService --> CommitSource : uses
-AnalysisService --> ImportExtractor : uses
+AnalysisService --> CommitImportReader : uses
+CommitImportReader --> CommitSource : reads blobs
+CommitImportReader --> ImportExtractor : extracts
+AnalysisService ..> ReportModel : returns
+ReportModel "1" *-- "0..*" CommitReport
+CommitReport --> "0..*" ViolationEvent
 
 ViolationTracker ..> CommitInfo : commit history
 ViolationTracker --> ViolationCandidate : tracks

@@ -32,12 +32,12 @@ ViolationTracker olacaktir.
 
 ViolationTracker su bilgileri yonetecektir:
 
-- Mevcut commit'teki aktif ihlaller
-- Onceki commit'teki aktif ihlaller
+- Onceki incelenen commit'teki aktif bulgular ve kaynak kanitlari
 - Daha once gorulmus ihlal kimlikleri
-- Ihlallerin ilk gozlemlendigi commit
-- Cozulme ve yeniden acilma olaylari
-- Son bilinen kaynak kaniti ve aciklamalar
+- Ilk gozlemin eksik gecmise ait olup olmadigi
+
+Tracker her commit icin olaylari uretir. AnalysisService bu
+olaylari ilgili CommitReport'a ekler.
 
 RuleEngine yalnizca mevcut commit'in
 bagimlilik grafini degerlendirecek ve
@@ -108,6 +108,5 @@ Olumsuz:
 
 ## Dogrulama
 
-Ileriki fazlarda yeni, devam eden, cozuldu,
-yeniden acildi ve baseline durumlari ayri
-otomatik testlerle dogrulanacaktir.
+`test_violation_tracker.py` ve `test_analysis_service.py` yeni, devam eden,
+cozuldu, yeniden acildi ve baseline olaylarini dogrular.

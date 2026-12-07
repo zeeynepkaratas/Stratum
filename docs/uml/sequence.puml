@@ -8,46 +8,69 @@ actor "Gelistirici" as User
 
 participant "CLI" as CLI
 participant "AnalysisService" as AS
+participant "RuleSource" as RS
 participant "CommitSource" as CS
+participant "CommitImportReader" as IR
+participant "ParseCache" as CA
 participant "ImportExtractor" as EX
 participant "ModuleResolver" as MR
 participant "GraphBuilder" as GB
 participant "RuleEngine" as RE
 participant "ViolationTracker" as VT
-participant "Reporter" as RP
+participant "Reporter (Faz 8)" as RP
 
-User -> CLI : analyze komutu
-CLI -> AS : analyze(repo, rules)
+User -> CLI : analyze komutu (Faz 8)
+CLI -> AS : analyze(rules_path, since, max_commits)
 
-AS -> CS : list_commits()
-CS --> AS : commit listesi
+AS -> RS : load(rules_path)
+RS --> AS : RuleConfiguration
+AS -> CS : history(since, max_commits)
+CS --> AS : CommitHistory
 
 loop Her commit icin
 
-  AS -> CS : get_python_files(commit)
-  CS --> AS : Python dosyalari
+  AS -> CS : python_blobs(commit)
+  CS --> AS : PythonBlob koleksiyonu
+  AS -> MR : snapshot icin modul dizini kur
+  AS -> AS : katman kapsamini hesapla
 
-  AS -> EX : extract(dosyalar)
-  EX --> AS : ham importlar
+  loop Dizindeki her blob icin
+    AS -> IR : read(blob)
+    opt Onbellek etkin
+      IR -> CA : get(sha, schema_version)
+      CA --> IR : ham importlar veya None
+    end
+    opt Onbellekte girdi yok veya onbellek kapali
+      IR -> CS : read_blob(sha)
+      CS --> IR : kaynak baytlari
+      IR -> EX : extract(source, file_path)
+      EX --> IR : ham importlar
+      opt Onbellek etkin
+        IR -> CA : put(sha, schema_version, imports)
+      end
+    end
+    IR --> AS : ham importlar
+    AS -> MR : resolve(file_path, imports)
+    MR --> AS : modul bagimliliklari ve uyarilar
+  end
 
-  AS -> MR : resolve(importlar)
-  MR --> AS : modul bagimliliklari
-
-  AS -> GB : build(bagimliliklar)
+  AS -> GB : build(moduller, bagimliliklar)
   GB --> AS : bagimlilik grafi
 
   AS -> RE : evaluate(graf)
   RE --> AS : ihlal adaylari
 
-  AS -> VT : update(commit, ihlal adaylari)
+  AS -> VT : record(commit, ihlal adaylari)
   VT --> AS : ihlal olaylari
+  AS -> AS : CommitReport olustur
 
 end
 
-AS -> RP : write(tum olaylar)
-RP --> AS : rapor olusturuldu
-
-AS --> CLI : analiz tamamlandi
-CLI --> User : sonuc
+AS --> CLI : ReportModel
+opt Raporlama (Faz 8)
+  CLI -> RP : render(report)
+  RP --> CLI : metin
+  CLI --> User : sonuc
+end
 
 @enduml

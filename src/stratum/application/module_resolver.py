@@ -42,6 +42,9 @@ class ModuleResolver:
         self.modules = tuple(sorted(self._by_name))
         self.warnings = tuple(warnings)
 
+    def is_indexed(self, file_path: str) -> bool:
+        return _repository_path(file_path) in self._by_path
+
     def resolve(self, file_path: str, imports: Iterable[ImportReference]) -> ResolvedImports:
         path = _repository_path(file_path)
         module = self._by_path.get(path)

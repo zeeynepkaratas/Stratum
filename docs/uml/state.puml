@@ -30,7 +30,7 @@ Yeni --> Cozuldu : Ihlal kayboldu
 Devam --> Devam : Hala mevcut
 Devam --> Cozuldu : Artik mevcut degil
 
-Cozuldu --> Cozuldu : Hala yok
+Cozuldu --> Cozuldu : Hala yok / yeni olay yok
 Cozuldu --> Yeniden : Tekrar ortaya cikti
 
 Yeniden --> Devam : Ihlal devam ediyor
@@ -40,6 +40,11 @@ note right of Baseline
   Bu ihlalin gercekte ilk
   hangi commit'te ortaya
   ciktigini bilmiyoruz.
+end note
+
+note right of Cozuldu
+  Olay son aktif bulgunun
+  kanitini ve aciklamasini tasir.
 end note
 
 @enduml
