@@ -1,0 +1,22 @@
+[
+  {"commit": 1, "active_count": 0, "events": []},
+  {"commit": 2, "active_count": 0, "events": []},
+  {"commit": 3, "active_count": 0, "events": []},
+  {"commit": 4, "active_count": 1, "events": [
+    ["K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db", "new"]
+  ]},
+  {"commit": 5, "active_count": 1, "events": [
+    ["K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db", "ongoing"]
+  ]},
+  {"commit": 6, "active_count": 2, "events": [
+    ["K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db", "ongoing"],
+    ["K2|scc|stratum_demo.service.a,stratum_demo.service.b", "new"]
+  ]},
+  {"commit": 7, "active_count": 1, "events": [
+    ["K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db", "resolved"],
+    ["K2|scc|stratum_demo.service.a,stratum_demo.service.b", "ongoing"]
+  ]},
+  {"commit": 8, "active_count": 0, "events": [
+    ["K2|scc|stratum_demo.service.a,stratum_demo.service.b", "resolved"]
+  ]}
+]

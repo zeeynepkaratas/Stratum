@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "history_complete": true,
+  "commits": [
+    {
+      "sha": "2601c61006808e4033d0c6a2abf649f9743db429",
+      "message": "Add clean layer packages",
+      "committed_at": "2026-10-20T12:01:00+00:00",
+      "active_count": 0
+    },
+    {
+      "sha": "cde7ee8508c298e20a99ee00e7012259a15ee721",
+      "message": "Add service helpers",
+      "committed_at": "2026-10-20T12:02:00+00:00",
+      "active_count": 0
+    },
+    {
+      "sha": "0bc9fed88a7b03cffc4e9b5988dc0043ceeca447",
+      "message": "Add UI through the service",
+      "committed_at": "2026-10-20T12:03:00+00:00",
+      "active_count": 0
+    },
+    {
+      "sha": "b540dbefb9dae395322053f84130d501e83988bf",
+      "message": "Introduce direct UI to data dependency",
+      "committed_at": "2026-10-20T12:04:00+00:00",
+      "active_count": 1
+    },
+    {
+      "sha": "63e56bb8544813ae92e56aaa5318cd176b4d2cab",
+      "message": "Add unrelated demo notes",
+      "committed_at": "2026-10-20T12:05:00+00:00",
+      "active_count": 1
+    },
+    {
+      "sha": "27dd5ce067357418f44d2d3bf4f116e27bda3685",
+      "message": "Introduce a service cycle",
+      "committed_at": "2026-10-20T12:06:00+00:00",
+      "active_count": 2
+    },
+    {
+      "sha": "c6ba5a32ab839c96b95fc2dab0cedb38509aa317",
+      "message": "Route UI through the service again",
+      "committed_at": "2026-10-20T12:07:00+00:00",
+      "active_count": 1
+    },
+    {
+      "sha": "76ff7289cee5cc012f34b2a9a888608f83053f61",
+      "message": "Break the service cycle",
+      "committed_at": "2026-10-20T12:08:00+00:00",
+      "active_count": 0
+    }
+  ],
+  "events": [
+    {
+      "commit_sha": "b540dbefb9dae395322053f84130d501e83988bf",
+      "status": "new",
+      "violation_id": "K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db",
+      "rule_id": "K1",
+      "modules": [
+        "stratum_demo.ui.view",
+        "stratum_demo.data.db"
+      ],
+      "reason": "UI doğrudan veri katmanını tanımamalı.",
+      "suggestion": "Erişimi servis üzerinden yönlendir.",
+      "evidence": [
+        {
+          "file_path": "src/stratum_demo/ui/view.py",
+          "line_number": 1,
+          "statement": "from ..data import db"
+        }
+      ]
+    },
+    {
+      "commit_sha": "63e56bb8544813ae92e56aaa5318cd176b4d2cab",
+      "status": "ongoing",
+      "violation_id": "K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db",
+      "rule_id": "K1",
+      "modules": [
+        "stratum_demo.ui.view",
+        "stratum_demo.data.db"
+      ],
+      "reason": "UI doğrudan veri katmanını tanımamalı.",
+      "suggestion": "Erişimi servis üzerinden yönlendir.",
+      "evidence": [
+        {
+          "file_path": "src/stratum_demo/ui/view.py",
+          "line_number": 1,
+          "statement": "from ..data import db"
+        }
+      ]
+    },
+    {
+      "commit_sha": "27dd5ce067357418f44d2d3bf4f116e27bda3685",
+      "status": "ongoing",
+      "violation_id": "K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db",
+      "rule_id": "K1",
+      "modules": [
+        "stratum_demo.ui.view",
+        "stratum_demo.data.db"
+      ],
+      "reason": "UI doğrudan veri katmanını tanımamalı.",
+      "suggestion": "Erişimi servis üzerinden yönlendir.",
+      "evidence": [
+        {
+          "file_path": "src/stratum_demo/ui/view.py",
+          "line_number": 1,
+          "statement": "from ..data import db"
+        }
+      ]
+    },
+    {
+      "commit_sha": "27dd5ce067357418f44d2d3bf4f116e27bda3685",
+      "status": "new",
+      "violation_id": "K2|scc|stratum_demo.service.a,stratum_demo.service.b",
+      "rule_id": "K2",
+      "modules": [
+        "stratum_demo.service.a",
+        "stratum_demo.service.b"
+      ],
+      "reason": "Karşılıklı import değişimi zorlaştırır.",
+      "suggestion": "Bağımlılık yönünü değiştir.",
+      "evidence": [
+        {
+          "file_path": "src/stratum_demo/service/a.py",
+          "line_number": 2,
+          "statement": "from . import b"
+        },
+        {
+          "file_path": "src/stratum_demo/service/b.py",
+          "line_number": 1,
+          "statement": "from . import a"
+        }
+      ]
+    },
+    {
+      "commit_sha": "c6ba5a32ab839c96b95fc2dab0cedb38509aa317",
+      "status": "resolved",
+      "violation_id": "K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db",
+      "rule_id": "K1",
+      "modules": [
+        "stratum_demo.ui.view",
+        "stratum_demo.data.db"
+      ],
+      "reason": "UI doğrudan veri katmanını tanımamalı.",
+      "suggestion": "Erişimi servis üzerinden yönlendir.",
+      "evidence": [
+        {
+          "file_path": "src/stratum_demo/ui/view.py",
+          "line_number": 1,
+          "statement": "from ..data import db"
+        }
+      ]
+    },
+    {
+      "commit_sha": "c6ba5a32ab839c96b95fc2dab0cedb38509aa317",
+      "status": "ongoing",
+      "violation_id": "K2|scc|stratum_demo.service.a,stratum_demo.service.b",
+      "rule_id": "K2",
+      "modules": [
+        "stratum_demo.service.a",
+        "stratum_demo.service.b"
+      ],
+      "reason": "Karşılıklı import değişimi zorlaştırır.",
+      "suggestion": "Bağımlılık yönünü değiştir.",
+      "evidence": [
+        {
+          "file_path": "src/stratum_demo/service/a.py",
+          "line_number": 2,
+          "statement": "from . import b"
+        },
+        {
+          "file_path": "src/stratum_demo/service/b.py",
+          "line_number": 1,
+          "statement": "from . import a"
+        }
+      ]
+    },
+    {
+      "commit_sha": "76ff7289cee5cc012f34b2a9a888608f83053f61",
+      "status": "resolved",
+      "violation_id": "K2|scc|stratum_demo.service.a,stratum_demo.service.b",
+      "rule_id": "K2",
+      "modules": [
+        "stratum_demo.service.a",
+        "stratum_demo.service.b"
+      ],
+      "reason": "Karşılıklı import değişimi zorlaştırır.",
+      "suggestion": "Bağımlılık yönünü değiştir.",
+      "evidence": [
+        {
+          "file_path": "src/stratum_demo/service/a.py",
+          "line_number": 2,
+          "statement": "from . import b"
+        },
+        {
+          "file_path": "src/stratum_demo/service/b.py",
+          "line_number": 1,
+          "statement": "from . import a"
+        }
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "commit_sha": "2601c61006808e4033d0c6a2abf649f9743db429",
+      "total_modules": 4,
+      "matched_modules": 4,
+      "unmatched_modules": []
+    },
+    {
+      "commit_sha": "cde7ee8508c298e20a99ee00e7012259a15ee721",
+      "total_modules": 6,
+      "matched_modules": 6,
+      "unmatched_modules": []
+    },
+    {
+      "commit_sha": "0bc9fed88a7b03cffc4e9b5988dc0043ceeca447",
+      "total_modules": 7,
+      "matched_modules": 7,
+      "unmatched_modules": []
+    },
+    {
+      "commit_sha": "b540dbefb9dae395322053f84130d501e83988bf",
+      "total_modules": 7,
+      "matched_modules": 7,
+      "unmatched_modules": []
+    },
+    {
+      "commit_sha": "63e56bb8544813ae92e56aaa5318cd176b4d2cab",
+      "total_modules": 7,
+      "matched_modules": 7,
+      "unmatched_modules": []
+    },
+    {
+      "commit_sha": "27dd5ce067357418f44d2d3bf4f116e27bda3685",
+      "total_modules": 7,
+      "matched_modules": 7,
+      "unmatched_modules": []
+    },
+    {
+      "commit_sha": "c6ba5a32ab839c96b95fc2dab0cedb38509aa317",
+      "total_modules": 7,
+      "matched_modules": 7,
+      "unmatched_modules": []
+    },
+    {
+      "commit_sha": "76ff7289cee5cc012f34b2a9a888608f83053f61",
+      "total_modules": 7,
+      "matched_modules": 7,
+      "unmatched_modules": []
+    }
+  ],
+  "warnings": []
+}

@@ -19,9 +19,9 @@ eslestirilmesini saglar.
 | F06 | ModuleResolver | test_module_resolver.py |
 | F07 | YamlRuleSource, katman kapsamasi | test_yaml_rule_source.py |
 | F08 | GraphBuilder, RuleEngine, ForbiddenDependencyRule, NoCyclesRule | test_rule_engine.py |
-| F09 | ViolationTracker, AnalysisService | test_violation_tracker.py, test_analysis_service.py |
+| F09 | ViolationTracker, AnalysisService | test_violation_tracker.py, test_analysis_service.py, test_e2e_demo.py |
 | F10 | Evidence, ViolationEvent, ReportModel | test_violation_tracker.py, test_analysis_service.py |
-| F11 | ConsoleReporter, JsonReporter | test_cli.py |
+| F11 | ConsoleReporter, JsonReporter | test_cli.py, test_e2e_demo.py |
 | F12 | CLI check, stratum.yaml, CI | test_self_audit.py |
 
 Not: HTML raporu F11 kapsaminda planlanan
@@ -36,6 +36,7 @@ F07 satirindaki dosya Faz 5 YAML dogrulama ve kapsam testlerini icerir.
 F01-F03 satirlarindaki dosyalar Faz 6 Git ve onbellek testlerini icerir.
 F09-F10 satirlarindaki dosyalar Faz 7 olay, kanit ve analiz servisi testlerini icerir.
 `test_cli.py` Faz 8'de F01 ve F11 icin terminal cikisini, UTF-8 JSON sozlesmesini ve donus kodlarini dogrular.
+`test_e2e_demo.py` Faz 9'da sekiz commitin beklenen olaylarini ve son commitin temiz oldugunu dogrular.
 Diger satirlar planlanan testleri gosterir.
 
 ## 3. Kullanici Hikayesi Eslesmeleri

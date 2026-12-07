@@ -2,6 +2,7 @@
 import argparse
 import sys
 from collections.abc import Sequence
+from contextlib import closing
 from datetime import UTC, datetime
 from io import TextIOWrapper
 from pathlib import Path
@@ -24,15 +25,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     options = _parser().parse_args(argv)
     try:
-        source = GitCommitSource(options.repo, getattr(options, "rev", "HEAD"))
-        cache = None if options.no_cache else DiskParseCache(source.git_directory / "stratum-cache")
-        service = AnalysisService(source, AstImportExtractor(), YamlRuleSource(), cache)
-        if options.command == "check":
-            report = service.analyze(options.rules, max_commits=1)
-            _write_output(ConsoleReporter().render(report), None)
-            return int(report.active_count > 0)
+        with closing(GitCommitSource(options.repo, getattr(options, "rev", "HEAD"))) as source:
+            cache = None if options.no_cache else DiskParseCache(source.git_directory / "stratum-cache")
+            service = AnalysisService(source, AstImportExtractor(), YamlRuleSource(), cache)
+            if options.command == "check":
+                report = service.analyze(options.rules, max_commits=1)
+                _write_output(ConsoleReporter().render(report), None)
+                return int(report.active_count > 0)
 
-        report = service.analyze(options.rules, since=options.since, max_commits=options.max_commits)
+            report = service.analyze(options.rules, since=options.since, max_commits=options.max_commits)
         reporter: Reporter[ReportModel] = JsonReporter() if options.format == "json" else ConsoleReporter()
         _write_output(reporter.render(report), options.output)
         return 0

@@ -25,6 +25,9 @@ class GitCommitSource:
     def git_directory(self) -> Path:
         return Path(self._repo.git_dir)
 
+    def close(self) -> None:
+        self._repo.close()
+
     def history(
         self, *, since: datetime | None = None, max_commits: int | None = None
     ) -> CommitHistory:

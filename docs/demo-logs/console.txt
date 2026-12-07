@@ -1,0 +1,48 @@
+Stratum | Geçmiş: tam | Commit: 8 | Son aktif ihlal: 0
+
+2601c6100680 Add clean layer packages | Aktif: 0 | Katman kapsamı: 4/4
+
+cde7ee8508c2 Add service helpers | Aktif: 0 | Katman kapsamı: 6/6
+
+0bc9fed88a7b Add UI through the service | Aktif: 0 | Katman kapsamı: 7/7
+
+b540dbefb9da Introduce direct UI to data dependency | Aktif: 1 | Katman kapsamı: 7/7
+  [new] K1 | stratum_demo.ui.view, stratum_demo.data.db
+    Gerekçe: UI doğrudan veri katmanını tanımamalı.
+    Düzeltme: Erişimi servis üzerinden yönlendir.
+    Kanıt: src/stratum_demo/ui/view.py:1
+
+63e56bb85448 Add unrelated demo notes | Aktif: 1 | Katman kapsamı: 7/7
+  [ongoing] K1 | stratum_demo.ui.view, stratum_demo.data.db
+    Gerekçe: UI doğrudan veri katmanını tanımamalı.
+    Düzeltme: Erişimi servis üzerinden yönlendir.
+    Kanıt: src/stratum_demo/ui/view.py:1
+
+27dd5ce06735 Introduce a service cycle | Aktif: 2 | Katman kapsamı: 7/7
+  [ongoing] K1 | stratum_demo.ui.view, stratum_demo.data.db
+    Gerekçe: UI doğrudan veri katmanını tanımamalı.
+    Düzeltme: Erişimi servis üzerinden yönlendir.
+    Kanıt: src/stratum_demo/ui/view.py:1
+  [new] K2 | stratum_demo.service.a, stratum_demo.service.b
+    Gerekçe: Karşılıklı import değişimi zorlaştırır.
+    Düzeltme: Bağımlılık yönünü değiştir.
+    Kanıt: src/stratum_demo/service/a.py:2
+    Kanıt: src/stratum_demo/service/b.py:1
+
+c6ba5a32ab83 Route UI through the service again | Aktif: 1 | Katman kapsamı: 7/7
+  [resolved] K1 | stratum_demo.ui.view, stratum_demo.data.db
+    Gerekçe: UI doğrudan veri katmanını tanımamalı.
+    Düzeltme: Erişimi servis üzerinden yönlendir.
+    Kanıt: src/stratum_demo/ui/view.py:1
+  [ongoing] K2 | stratum_demo.service.a, stratum_demo.service.b
+    Gerekçe: Karşılıklı import değişimi zorlaştırır.
+    Düzeltme: Bağımlılık yönünü değiştir.
+    Kanıt: src/stratum_demo/service/a.py:2
+    Kanıt: src/stratum_demo/service/b.py:1
+
+76ff7289cee5 Break the service cycle | Aktif: 0 | Katman kapsamı: 7/7
+  [resolved] K2 | stratum_demo.service.a, stratum_demo.service.b
+    Gerekçe: Karşılıklı import değişimi zorlaştırır.
+    Düzeltme: Bağımlılık yönünü değiştir.
+    Kanıt: src/stratum_demo/service/a.py:2
+    Kanıt: src/stratum_demo/service/b.py:1
