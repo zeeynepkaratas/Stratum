@@ -10,11 +10,23 @@ package "Domain" {
   class CommitInfo {
     +sha: str
     +message: str
+    +committed_at: datetime
+  }
+
+  class ImportReference {
+    +kind: import | from
+    +module: str or None
+    +name: str
+    +alias: str or None
+    +level: int
+    +line_number: int
+    +statement: str
   }
 
   class Evidence {
     +file_path: str
     +line_number: int
+    +statement: str
   }
 
   class ModuleDependency {
@@ -22,36 +34,75 @@ package "Domain" {
     +target_module: str
   }
 
-  class DependencyGraph
+  class DependencyGraph {
+    +modules: tuple
+    +dependencies: tuple
+  }
 
   interface GraphRule {
     +evaluate(graph: DependencyGraph)
   }
 
-  class ViolationCandidate
+  interface EdgePredicate {
+    +matches(edge: ModuleDependency, context): bool
+  }
+
+  class ViolationCandidate {
+    +violation_id: str
+    +rule_id: str
+    +modules: tuple
+    +reason: str
+    +suggestion: str
+  }
+
+  enum ViolationStatus {
+    NEW
+    ONGOING
+    RESOLVED
+    REOPENED
+    BASELINE_PRESENT
+  }
+
+  class ViolationEvent {
+    +commit: CommitInfo
+    +status: ViolationStatus
+    +finding: ViolationCandidate
+  }
 }
 
 package "Application" {
 
-  class AnalysisService
-  class RuleEngine
-  class ViolationTracker
+  interface CommitSource
+  interface ImportExtractor
+  class AnalysisService <<planned>>
+  class RuleEngine <<planned>>
+  class ViolationTracker <<planned>>
 
 }
 
 DependencyGraph "1" o-- "0..*" ModuleDependency : contains
 
-ModuleDependency "1" o-- "0..*" Evidence : evidence
+ModuleDependency --> "1..*" Evidence : evidence
+ViolationCandidate --> "1..*" Evidence : evidence
+ViolationEvent --> CommitInfo
+ViolationEvent --> ViolationStatus
+ViolationEvent --> ViolationCandidate : finding
 
 GraphRule ..> DependencyGraph : evaluates
 GraphRule ..> ViolationCandidate : produces
+EdgePredicate ..> ModuleDependency : evaluates
+CommitSource ..> CommitInfo : reads
+ImportExtractor ..> ImportReference : produces
 
 RuleEngine --> GraphRule : executes
 
 AnalysisService --> RuleEngine : uses
 AnalysisService --> ViolationTracker : uses
+AnalysisService --> CommitSource : uses
+AnalysisService --> ImportExtractor : uses
 
 ViolationTracker ..> CommitInfo : commit history
 ViolationTracker --> ViolationCandidate : tracks
+ViolationTracker ..> ViolationEvent : produces
 
 @enduml

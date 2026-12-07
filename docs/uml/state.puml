@@ -14,7 +14,8 @@ state "Yeniden acildi" as Yeniden
 
 [*] --> Ilk
 
-Ilk --> Baseline : Ilk commit'te ihlal var
+Ilk --> Baseline : Gecmis eksik ve ihlal var
+Ilk --> Yeni : Gecmis tam ve kokte ihlal var
 Ilk --> Yok : Ilk commit'te ihlal yok
 
 Yok --> Yok : Hala yok

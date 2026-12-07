@@ -47,8 +47,9 @@ ayrica analiz edildigi iddia edilmez.
 
 ## 5. Baseline Siniri
 
-Analizin ilk secilen commit'inde bulunan ihlaller
-baslangicta mevcut olarak etiketlenir.
+Gecmis eksikse ilk secilen commit'te bulunan ihlaller
+`baseline_present` olarak etiketlenir. Tam gecmisin
+kok commit'indeki ihlaller `new` olarak raporlanir.
 
 Bu ihlallerin gercekte ilk hangi commit'te
 ortaya ciktigi kesin olarak bilinmeyebilir.

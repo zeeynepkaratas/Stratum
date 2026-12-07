@@ -1,59 +1,40 @@
 
 
-\# Stratum
-
-
+# Stratum
 
 Python projelerinde mimari erozyonu analiz eden bir araç.
 
-
-
-\## Projenin Amacı
-
-
+## Projenin Amacı
 
 Stratum, Python projelerinin Git geçmişini inceleyerek mimari kural ihlallerinin ne zaman ortaya çıktığını, nasıl değiştiğini ve nasıl düzeltilebileceğini gösterir.
 
+## Planlanan Özellikler
 
+- Python import bağımlılıklarını analiz etme
 
-\## Temel Özellikler
+- YAML ile mimari kurallar tanımlama
 
+- Git geçmişini commit bazında inceleme
 
+- Mimari ihlalleri takip etme
 
-\- Python import bağımlılıklarını analiz etme
+- Konsol, JSON ve HTML raporları oluşturma
 
-\- YAML ile mimari kurallar tanımlama
+## Kullanılan Teknolojiler
 
-\- Git geçmişini commit bazında inceleme
+- Python
 
-\- Mimari ihlalleri takip etme
+- Git
 
-\- Konsol, JSON ve HTML raporları oluşturma
+- PyYAML
 
+- pytest
 
+- GitPython
 
-\## Kullanılan Teknolojiler
+## Proje Durumu
 
-
-
-\- Python
-
-\- Git
-
-\- PyYAML
-
-\- pytest
-
-\- GitPython
-
-
-
-\## Proje Durumu
-
-
-
-Geliştirme aşamasında - Faz 0
-
+Faz 2 — Domain modelleri ve port sözleşmeleri hazır. CLI yardım komutu çalışıyor.
 
 ## Kurulum
 
@@ -90,5 +71,4 @@ python -m pytest -v
 ```
 
 Not: Mimari analiz özellikleri geliştirme aşamasındadır.
-
 

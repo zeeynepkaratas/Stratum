@@ -54,8 +54,11 @@ ancak ihlal yasam dongusunun sahibi olmayacaktir.
 Mevcut commit'te ilk kez gorulen ihlal:
 Yeni
 
-Ilk incelenen commit'te zaten bulunan ihlal:
-Baslangicta mevcut (Baseline)
+Tam gecmisin kok commit'inde bulunan ihlal:
+Yeni (`new`)
+
+Kisitli gecmisin ilk incelenen commit'inde bulunan ihlal:
+Baslangicta mevcut (`baseline_present`)
 
 Onceki commit'te de aktif olan ihlal:
 Devam eden

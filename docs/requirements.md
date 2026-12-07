@@ -116,39 +116,14 @@ Kabul kriterleri:
 - Temiz projede kontrol başarılı olmalıdır.
 - Aktif ihlal varsa kontrol başarısız olmalıdır.
 - Hatalı yapılandırma ayrı bir hata olarak bildirilmelidir.
-```
 
-`Ctrl + S` ile kaydet.
+## 7. Kalite senaryoları
 
-## 4. Burada aslında ne yaptık?
-
-Stratum için beş gerçek kullanım amacı belirledik.
-
-Bunları ileride oluşturacağımız UML **Use Case (Kullanım Durumu) diyagramında** da kullanacağız.
-
-Şu bağlantıyı aklında tut:
-
-<box border radius="lg" padding={3} gap={2} align="center">
-  <box background="surface-secondary" padding={3} radius="md" width="100%" align="center">
-    **U2 — Kullanıcı Hikâyesi**
-
-    <text color="secondary" size="xs">İhlalin ortaya çıktığı commit'i bulmak</text>
-  </box>
-  <icon name="arrow-down" color="tertiary"/>
-  <box background="surface-secondary" padding={3} radius="md" width="100%" align="center">
-    **F02, F03, F04, F08, F09 — Gereksinimler**
-
-    <text color="secondary" size="xs">Bu özelliği gerçekleştirmek için gereken davranışlar</text>
-  </box>
-  <icon name="arrow-down" color="tertiary"/>
-  <box background="surface-secondary" padding={3} radius="md" width="100%" align="center">
-    **Kod ve otomatik testler**
-
-    <text color="secondary" size="xs">İleriki fazlarda yazılacak ve doğrulanacak</text>
-  </box>
-</box>
-
-Bu ilişkiye **gereksinim izlenebilirliği** deniyor. Yani geliştirdiğimiz her önemli özelliğin bir ihtiyaca dayanmasını ve testle doğrulanabilmesini sağlıyoruz.
-
-Şimdilik kabul kriterleri hedeflerimizdir; program henüz bu analizleri yapamıyor.
+| Nitelik | Senaryo ve hedef |
+|---|---|
+| Test edilebilirlik | Bellek içi bir `CommitSource` verilen `AnalysisService`, Git deposu açmadan iki commit'i işler ve beklenen olayları üretir. |
+| Genişletilebilirlik | Yeni bir kural türü, bir `GraphRule` uygulaması ve yapılandırma kaydı eklenerek çalıştırılır. `RuleEngine` ve `AnalysisService` kaynak dosyalarında değişiklik gerekmez. |
+| Tekrar üretilebilirlik | Aynı commit'ler ve kurallarla önbellek açık ve kapalı çalıştırıldığında JSON raporları eşit olur. |
+| Açıklanabilirlik | Demodaki her ihlal olayı kural kimliği, gerekçe, düzeltme önerisi ve en az bir dosya/satır kanıtı taşır. Çözülme olayı son kanıtı korur. |
+| Performans | 200 commitlik örnekte aynı ortamda üç soğuk ve üç sıcak çalıştırmanın medyanı ölçülür. Sıcak önbellek için hedef en az %20 hızlanmadır. |
 
