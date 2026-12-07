@@ -17,7 +17,7 @@ eslestirilmesini saglar.
 | F04 | AstImportExtractor | test_ast_import_extractor.py |
 | F05 | ModuleResolver | test_module_resolver.py |
 | F06 | ModuleResolver | test_module_resolver.py |
-| F07 | YamlRuleSource | test_yaml_rules.py |
+| F07 | YamlRuleSource, katman kapsamasi | test_yaml_rule_source.py |
 | F08 | GraphBuilder, RuleEngine, ForbiddenDependencyRule, NoCyclesRule | test_rule_engine.py |
 | F09 | ViolationTracker | test_violation_tracker.py |
 | F10 | Evidence, ViolationEvent, Reporter | test_violation_evidence.py |
@@ -32,6 +32,7 @@ tasarimi gostermektedir.
 
 F04-F06 satirlarindaki dosyalar Faz 3 testleridir.
 F08 satirindaki dosya Faz 4 graf ve kural testlerini icerir.
+F07 satirindaki dosya Faz 5 YAML dogrulama ve kapsam testlerini icerir.
 Diger satirlar planlanan testleri gosterir.
 
 ## 3. Kullanici Hikayesi Eslesmeleri

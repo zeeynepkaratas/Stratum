@@ -1,0 +1,18 @@
+surum: 1
+paket_kokleri: ["src"]
+katmanlar:
+  arayuz: ["stratum_demo.ui", "stratum_demo.ui.*"]
+  is_mantigi: ["stratum_demo.service", "stratum_demo.service.*"]
+  veri: ["stratum_demo.data", "stratum_demo.data.*"]
+kurallar:
+  - id: K1
+    tur: yasak_bagimlilik
+    kaynak_katman: arayuz
+    hedef_katman: veri
+    istisna_kaynak_moduller: []
+    gerekce: "UI doğrudan veri katmanını tanımamalı."
+    duzeltme: "Erişimi servis üzerinden yönlendir."
+  - id: K2
+    tur: dongu_yasagi
+    gerekce: "Karşılıklı import değişimi zorlaştırır."
+    duzeltme: "Bağımlılık yönünü değiştir."

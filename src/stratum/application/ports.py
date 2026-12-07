@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Protocol, TypeVar
 
+from stratum.application.layers import LayerCoverage, measure_coverage
 from stratum.domain.models import CommitInfo, ImportReference
 from stratum.domain.rules.graph_rule import GraphRule
 
@@ -43,6 +44,9 @@ class RuleConfiguration:
     package_roots: tuple[str, ...]
     layer_patterns: Mapping[str, tuple[str, ...]]
     rules: tuple[GraphRule, ...]
+
+    def coverage(self, modules: Iterable[str]) -> LayerCoverage:
+        return measure_coverage(modules, self.layer_patterns)
 
 
 class RuleSource(Protocol):
