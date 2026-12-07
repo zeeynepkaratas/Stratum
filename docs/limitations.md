@@ -15,6 +15,10 @@ Stratum Python kodunu calistirmadan inceler.
 AST araciligiyla Import ve ImportFrom
 ifadelerini tespit etmeyi hedefler.
 
+Fonksiyon icindeki ve `TYPE_CHECKING` blogundaki statik
+import ifadeleri de kaydedilir. Bu ifadelerin calisma
+zamaninda yurutulecegi varsayilmaz.
+
 Dinamik import, reflection ve calisma zamani
 davranislarinin tamamini belirleyemez.
 
@@ -31,6 +35,11 @@ kaynak dosyalarinin konumu dikkate alinir.
 
 Statik olarak belirsiz kalan importlar icin
 yaniltici kesinlik iddiasinda bulunulmaz.
+
+`from pkg import name` icin yerel alt modul varsa o secilir.
+Yalnizca `pkg` bulunursa arac ona bagimlilik kurar ve
+hedef secimini uyari olarak bildirir. Katman kurallari
+icin yalnizca incelenen goruntudeki Python modulleri kullanilir.
 
 ## 4. Git Gecmisi
 

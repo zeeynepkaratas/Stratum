@@ -14,9 +14,9 @@ eslestirilmesini saglar.
 | F01 | GitCommitSource, CLI | test_repository_validation.py |
 | F02 | GitCommitSource | test_first_parent.py |
 | F03 | GitCommitSource | test_git_tree.py |
-| F04 | AstImportExtractor | test_ast_imports.py |
+| F04 | AstImportExtractor | test_ast_import_extractor.py |
 | F05 | ModuleResolver | test_module_resolver.py |
-| F06 | ModuleResolver | test_external_imports.py |
+| F06 | ModuleResolver | test_module_resolver.py |
 | F07 | YamlRuleSource | test_yaml_rules.py |
 | F08 | RuleEngine, GraphRule | test_rule_engine.py |
 | F09 | ViolationTracker | test_violation_tracker.py |
@@ -30,8 +30,8 @@ istege bagli bir genisletmedir.
 Tablodaki dosya ve sinif isimleri hedeflenen
 tasarimi gostermektedir.
 
-Bu testlerin henuz yazildigi veya basariyla
-calistigi iddia edilmemektedir.
+F04-F06 satirlarindaki dosyalar Faz 3 testleridir.
+Diger satirlar planlanan testleri gosterir.
 
 ## 3. Kullanici Hikayesi Eslesmeleri
 
