@@ -34,7 +34,7 @@ Stratum, Python projelerinin Git geçmişini inceleyerek mimari kural ihlallerin
 
 ## Proje Durumu
 
-Faz 7 — Analiz servisi Git geçmişini okuyup YAML kurallarını uygular. Commit başına ihlal olayları, katman kapsamı ve uyarılar üretir. Örnek kurallar [demo.yaml](demo.yaml) dosyasında. Analiz alt komutları Faz 8'de eklenecek.
+Faz 8 — `stratum analyze` ve `stratum check` çalışıyor. Analiz, Git geçmişinde YAML kurallarını uygular ve ihlal olaylarını konsol veya JSON olarak raporlar.
 
 Analiz statiktir. Fonksiyon içindeki ve `TYPE_CHECKING` altındaki import ifadeleri görülür. Dinamik import çağrıları kapsam dışıdır.
 
@@ -66,11 +66,23 @@ python -m pip install -e ".[dev]"
 stratum --help
 ```
 
+### Bir Git deposunu analiz etme
+
+```powershell
+stratum analyze --repo DEPO_YOLU --rules KURALLAR.yaml
+stratum analyze --repo DEPO_YOLU --rules KURALLAR.yaml --format json --output rapor.json
+stratum check --repo DEPO_YOLU --rules KURALLAR.yaml
+```
+
+Katman ve kural tanımları için [demo.yaml](demo.yaml) dosyasını kullan. Desenleri hedef deponun Python paketlerine göre düzenle.
+
+- `analyze` seçilen Git revizyonuna kadar first-parent geçmişini okur. `--rev`, `--since` ve `--max-commits` ile aralığı daraltabilirsin. `--since` için ISO-8601 tarih veya saat gir. Saat dilimi belirtilmezse UTC kullanılır.
+- `check` deponun commit edilmiş `HEAD` görüntüsünü inceler. Çıkış kodu temizse `0`, aktif ihlal varsa `1`, hata varsa `2` olur.
+- Her iki komut da `--no-cache` seçeneğini destekler. Varsayılan önbellek, deponun Git meta veri dizinindeki `stratum-cache` klasörüdür.
+- JSON şeması sürüm `1` ile `schema_version`, `history_complete`, `commits`, `events`, `coverage` ve `warnings` alanlarını taşır. Olay ve kapsam kayıtları `commit_sha` ile commit'e bağlanır.
+
 ### Testleri çalıştırma
 
 ```powershell
 python -m pytest -v
 ```
-
-Not: Mimari analiz özellikleri geliştirme aşamasındadır.
-

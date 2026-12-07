@@ -17,9 +17,9 @@ participant "ModuleResolver" as MR
 participant "GraphBuilder" as GB
 participant "RuleEngine" as RE
 participant "ViolationTracker" as VT
-participant "Reporter (Faz 8)" as RP
+participant "ConsoleReporter / JsonReporter" as RP
 
-User -> CLI : analyze komutu (Faz 8)
+User -> CLI : analyze komutu
 CLI -> AS : analyze(rules_path, since, max_commits)
 
 AS -> RS : load(rules_path)
@@ -67,10 +67,8 @@ loop Her commit icin
 end
 
 AS --> CLI : ReportModel
-opt Raporlama (Faz 8)
-  CLI -> RP : render(report)
-  RP --> CLI : metin
-  CLI --> User : sonuc
-end
+CLI -> RP : render(report)
+RP --> CLI : metin
+CLI --> User : sonuc
 
 @enduml

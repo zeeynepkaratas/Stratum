@@ -11,7 +11,7 @@ eslestirilmesini saglar.
 
 | Gereksinim | Planlanan bilesen | Planlanan test |
 |---|---|---|
-| F01 | GitCommitSource, planlanan CLI | test_git_commit_source.py |
+| F01 | GitCommitSource, CLI | test_git_commit_source.py, test_cli.py |
 | F02 | GitCommitSource | test_git_commit_source.py |
 | F03 | GitCommitSource | test_git_commit_source.py, test_disk_cache.py |
 | F04 | AstImportExtractor | test_ast_import_extractor.py |
@@ -21,7 +21,7 @@ eslestirilmesini saglar.
 | F08 | GraphBuilder, RuleEngine, ForbiddenDependencyRule, NoCyclesRule | test_rule_engine.py |
 | F09 | ViolationTracker, AnalysisService | test_violation_tracker.py, test_analysis_service.py |
 | F10 | Evidence, ViolationEvent, ReportModel | test_violation_tracker.py, test_analysis_service.py |
-| F11 | ConsoleReporter, JsonReporter | test_reporters.py |
+| F11 | ConsoleReporter, JsonReporter | test_cli.py |
 | F12 | CLI check, stratum.yaml, CI | test_self_audit.py |
 
 Not: HTML raporu F11 kapsaminda planlanan
@@ -33,8 +33,9 @@ tasarimi gostermektedir.
 F04-F06 satirlarindaki dosyalar Faz 3 testleridir.
 F08 satirindaki dosya Faz 4 graf ve kural testlerini icerir.
 F07 satirindaki dosya Faz 5 YAML dogrulama ve kapsam testlerini icerir.
-F01-F03 satirlarindaki dosyalar Faz 6 Git ve onbellek testlerini icerir. F01 icin CLI dogrulamasi Faz 8'de eklenecektir.
+F01-F03 satirlarindaki dosyalar Faz 6 Git ve onbellek testlerini icerir.
 F09-F10 satirlarindaki dosyalar Faz 7 olay, kanit ve analiz servisi testlerini icerir.
+`test_cli.py` Faz 8'de F01 ve F11 icin terminal cikisini, UTF-8 JSON sozlesmesini ve donus kodlarini dogrular.
 Diger satirlar planlanan testleri gosterir.
 
 ## 3. Kullanici Hikayesi Eslesmeleri

@@ -21,6 +21,10 @@ class GitCommitSource:
         self._path = path
         self._revision = revision
 
+    @property
+    def git_directory(self) -> Path:
+        return Path(self._repo.git_dir)
+
     def history(
         self, *, since: datetime | None = None, max_commits: int | None = None
     ) -> CommitHistory:
