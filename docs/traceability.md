@@ -18,7 +18,7 @@ eslestirilmesini saglar.
 | F05 | ModuleResolver | test_module_resolver.py |
 | F06 | ModuleResolver | test_module_resolver.py |
 | F07 | YamlRuleSource | test_yaml_rules.py |
-| F08 | RuleEngine, GraphRule | test_rule_engine.py |
+| F08 | GraphBuilder, RuleEngine, ForbiddenDependencyRule, NoCyclesRule | test_rule_engine.py |
 | F09 | ViolationTracker | test_violation_tracker.py |
 | F10 | Evidence, ViolationEvent, Reporter | test_violation_evidence.py |
 | F11 | ConsoleReporter, JsonReporter | test_reporters.py |
@@ -31,6 +31,7 @@ Tablodaki dosya ve sinif isimleri hedeflenen
 tasarimi gostermektedir.
 
 F04-F06 satirlarindaki dosyalar Faz 3 testleridir.
+F08 satirindaki dosya Faz 4 graf ve kural testlerini icerir.
 Diger satirlar planlanan testleri gosterir.
 
 ## 3. Kullanici Hikayesi Eslesmeleri

@@ -47,6 +47,12 @@ package "Domain" {
     +matches(edge: ModuleDependency, context): bool
   }
 
+  class ForbiddenDependencyRule
+  class NoCyclesRule
+  class And
+  class Or
+  class Not
+
   class ViolationCandidate {
     +violation_id: str
     +rule_id: str
@@ -75,7 +81,8 @@ package "Application" {
   interface CommitSource
   interface ImportExtractor
   class AnalysisService <<planned>>
-  class RuleEngine <<planned>>
+  class GraphBuilder
+  class RuleEngine
   class ViolationTracker <<planned>>
 
 }
@@ -91,12 +98,23 @@ ViolationEvent --> ViolationCandidate : finding
 GraphRule ..> DependencyGraph : evaluates
 GraphRule ..> ViolationCandidate : produces
 EdgePredicate ..> ModuleDependency : evaluates
+ForbiddenDependencyRule ..|> GraphRule
+NoCyclesRule ..|> GraphRule
+ForbiddenDependencyRule --> EdgePredicate : filters edges
+And ..|> EdgePredicate
+Or ..|> EdgePredicate
+Not ..|> EdgePredicate
+And --> "0..*" EdgePredicate : operands
+Or --> "0..*" EdgePredicate : operands
+Not --> EdgePredicate : operand
 CommitSource ..> CommitInfo : reads
 ImportExtractor ..> ImportReference : produces
 
 RuleEngine --> GraphRule : executes
+GraphBuilder ..> DependencyGraph : creates
 
 AnalysisService --> RuleEngine : uses
+AnalysisService --> GraphBuilder : uses
 AnalysisService --> ViolationTracker : uses
 AnalysisService --> CommitSource : uses
 AnalysisService --> ImportExtractor : uses

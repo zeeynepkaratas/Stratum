@@ -34,7 +34,7 @@ Stratum, Python projelerinin Git geçmişini inceleyerek mimari kural ihlallerin
 
 ## Proje Durumu
 
-Faz 3 — Domain modelleri, port sözleşmeleri, Python import çıkarımı ve yerel modül çözümleme hazır. CLI yardım komutu çalışıyor.
+Faz 4 — Python import çıkarımı, yerel modül çözümleme, bağımlılık grafı ve iki mimari kural kodda hazır. Şu aşamada CLI yardım komutunu sunuyor.
 
 Analiz statiktir. Fonksiyon içindeki ve `TYPE_CHECKING` altındaki import ifadeleri görülür. Dinamik import çağrıları kapsam dışıdır.
 
