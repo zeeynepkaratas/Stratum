@@ -28,5 +28,8 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"stratum.interface.reporters" = ["html_report.html", "html_report.css", "html_report.js"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

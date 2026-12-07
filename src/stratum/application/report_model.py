@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from stratum.application.layers import LayerCoverage
+from stratum.domain.graph import DependencyGraph
 from stratum.domain.models import CommitInfo, ViolationEvent, ViolationStatus
 
 
@@ -10,6 +11,7 @@ class CommitReport:
     coverage: LayerCoverage
     events: tuple[ViolationEvent, ...]
     warnings: tuple[str, ...]
+    graph: DependencyGraph | None = None
 
     @property
     def active_count(self) -> int:

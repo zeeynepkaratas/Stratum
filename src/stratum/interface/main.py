@@ -16,6 +16,7 @@ from stratum.infrastructure.disk_parse_cache import DiskParseCache
 from stratum.infrastructure.git_commit_source import GitCommitSource
 from stratum.infrastructure.yaml_rule_source import YamlRuleSource
 from stratum.interface.reporters.console_reporter import ConsoleReporter
+from stratum.interface.reporters.html_reporter import HtmlReporter
 from stratum.interface.reporters.json_reporter import JsonReporter
 
 
@@ -33,8 +34,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 _write_output(ConsoleReporter().render(report), None)
                 return int(report.active_count > 0)
 
-            report = service.analyze(options.rules, since=options.since, max_commits=options.max_commits)
-        reporter: Reporter[ReportModel] = JsonReporter() if options.format == "json" else ConsoleReporter()
+            report = service.analyze(
+                options.rules,
+                since=options.since,
+                max_commits=options.max_commits,
+                include_graph=options.format == "html",
+            )
+        reporter: Reporter[ReportModel]
+        if options.format == "html":
+            reporter = HtmlReporter(options.repo.resolve().name)
+        else:
+            reporter = JsonReporter() if options.format == "json" else ConsoleReporter()
         _write_output(reporter.render(report), options.output)
         return 0
     except (AnalysisError, OSError) as error:
@@ -52,7 +62,7 @@ def _parser() -> argparse.ArgumentParser:
         "--since", type=_parse_since, metavar="ISO-8601", help="başlangıç tarihi veya saati (ofset yoksa UTC)"
     )
     analyze.add_argument("--max-commits", type=_positive_int, help="en yeni N commit'i analiz et")
-    analyze.add_argument("--format", choices=("console", "json"), default="console", help="rapor biçimi")
+    analyze.add_argument("--format", choices=("console", "json", "html"), default="console", help="rapor biçimi")
     analyze.add_argument("--output", type=Path, help="raporu UTF-8 dosyasına yaz")
 
     check = commands.add_parser("check", help="HEAD commit'indeki aktif ihlalleri denetle")

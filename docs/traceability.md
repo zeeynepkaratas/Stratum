@@ -21,11 +21,11 @@ eslestirilmesini saglar.
 | F08 | GraphBuilder, RuleEngine, ForbiddenDependencyRule, NoCyclesRule | test_rule_engine.py |
 | F09 | ViolationTracker, AnalysisService | test_violation_tracker.py, test_analysis_service.py, test_e2e_demo.py |
 | F10 | Evidence, ViolationEvent, ReportModel | test_violation_tracker.py, test_analysis_service.py |
-| F11 | ConsoleReporter, JsonReporter | test_cli.py, test_e2e_demo.py |
+| F11 | ConsoleReporter, JsonReporter, HtmlReporter | test_cli.py, test_e2e_demo.py, test_html_reporter.py |
 | F12 | CLI check, stratum.yaml, CI | test_self_audit.py |
 
-Not: HTML raporu F11 kapsaminda planlanan
-istege bagli bir genisletmedir.
+HTML raporu F11 kapsaminda Faz 10'da eklendi. Tarayici dogrulamasi
+`docs/offline-report-check.md` belgesinde kayitlidir.
 
 Tablodaki dosya ve sinif isimleri hedeflenen
 tasarimi gostermektedir.

@@ -34,7 +34,7 @@ Stratum, Python projelerinin Git geçmişini inceleyerek mimari kural ihlallerin
 
 ## Proje Durumu
 
-Faz 9 — `stratum analyze` ve `stratum check` çalışıyor. Sekiz commitlik demo, iki ihlalin başlangıç ve çözülme anlarını konsol ve JSON raporlarında gösteriyor.
+Faz 10 — Sekiz commitlik demonun konsol, JSON ve çevrimdışı HTML raporları hazır. HTML raporunda commit seçerek bağımlılık grafı ve kaynak kanıtı incelenebilir.
 
 Analiz statiktir. Fonksiyon içindeki ve `TYPE_CHECKING` altındaki import ifadeleri görülür. Dinamik import çağrıları kapsam dışıdır.
 
@@ -89,12 +89,13 @@ Projenin kök dizininde çalıştır:
 python examples/build_demo_repo.py
 stratum analyze --repo examples/demo_repo --rules demo.yaml
 stratum analyze --repo examples/demo_repo --rules demo.yaml --format json --output rapor.json
+stratum analyze --repo examples/demo_repo --rules demo.yaml --format html --output reports/demo.html
 stratum check --repo examples/demo_repo --rules demo.yaml
 ```
 
 K1 yasak bağımlılığı 4. commit'te başlar ve 7. commit'te çözülür. K2 servis döngüsü 6. commit'te başlar ve 8. commit'te çözülür. Son commit'te `check` çıkış kodu `0` döndürür. Farklı bir klasör için `python examples/build_demo_repo.py YENI_KLASOR` kullan.
 
-[Beklenen olaylar](examples/expected_events.json) · [Örnek konsol çıktısı](docs/demo-logs/console.txt) · [Örnek JSON raporu](docs/demo-logs/report.json) · [Performans ölçümü](docs/performance.md)
+[Beklenen olaylar](examples/expected_events.json) · [Örnek konsol çıktısı](docs/demo-logs/console.txt) · [Örnek JSON raporu](docs/demo-logs/report.json) · [Örnek HTML raporu](reports/demo.html) · [Çevrimdışı tarayıcı kontrolü](docs/offline-report-check.md) · [Performans ölçümü](docs/performance.md)
 
 ### Testleri çalıştırma
 

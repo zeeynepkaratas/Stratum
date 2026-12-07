@@ -25,7 +25,12 @@ class AnalysisService:
         self._imports = CommitImportReader(source, extractor, cache)
 
     def analyze(
-        self, rules_path: Path, *, since: datetime | None = None, max_commits: int | None = None
+        self,
+        rules_path: Path,
+        *,
+        since: datetime | None = None,
+        max_commits: int | None = None,
+        include_graph: bool = False,
     ) -> ReportModel:
         configuration = self._rules.load(rules_path)
         history = self._source.history(since=since, max_commits=max_commits)
@@ -35,7 +40,7 @@ class AnalysisService:
         reports = []
         for commit in history.commits:
             try:
-                reports.append(self._analyze_commit(commit, configuration, engine, tracker))
+                reports.append(self._analyze_commit(commit, configuration, engine, tracker, include_graph=include_graph))
             except AnalysisError as error:
                 raise AnalysisError(f"Commit {commit.sha}: {error}") from error
         return ReportModel(history.history_complete, tuple(reports))
@@ -46,6 +51,8 @@ class AnalysisService:
         configuration: RuleConfiguration,
         engine: RuleEngine,
         tracker: ViolationTracker,
+        *,
+        include_graph: bool,
     ) -> CommitReport:
         blobs = sorted(self._source.python_blobs(commit), key=lambda blob: blob.file_path)
         resolver = ModuleResolver((blob.file_path for blob in blobs), configuration.package_roots)
@@ -60,4 +67,4 @@ class AnalysisService:
 
         graph = GraphBuilder().build(resolver.modules, dependencies)
         events = tracker.record(commit, engine.evaluate(graph))
-        return CommitReport(commit, coverage, events, tuple(warnings))
+        return CommitReport(commit, coverage, events, tuple(warnings), graph if include_graph else None)

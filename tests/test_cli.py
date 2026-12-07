@@ -59,6 +59,17 @@ def test_analyze_terminal_console_json_and_history_options(git_repo):
     assert payload["coverage"][-1]["matched_modules"] == 2
     assert git("status", "--porcelain") == ""
 
+    html_path = path.parent / "rapor.html"
+    html = _run(*base, "--format", "html", "--output", html_path)
+    assert html.returncode == 0 and html.stdout == b""
+    embedded = html_path.read_text(encoding="utf-8").split('id="report-data">', 1)[1].split("</script>", 1)[0]
+    html_payload = json.loads(embedded)
+    assert html_payload["events"] == payload["events"]
+    assert html_payload["graphs"][payload["commits"][1]["sha"]]["edges"] == [
+        ["stratum_demo.ui.view", "stratum_demo.data.db"]
+    ]
+    assert html_payload["graphs"][payload["commits"][-1]["sha"]]["edges"] == []
+
     cropped = _run(*base, "--since", "2026-12-02", "--max-commits", "2", "--format", "json")
     assert cropped.returncode == 0
     cropped_payload = json.loads(cropped.stdout)

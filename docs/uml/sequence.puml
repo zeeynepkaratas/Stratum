@@ -17,10 +17,10 @@ participant "ModuleResolver" as MR
 participant "GraphBuilder" as GB
 participant "RuleEngine" as RE
 participant "ViolationTracker" as VT
-participant "ConsoleReporter / JsonReporter" as RP
+participant "ConsoleReporter / JsonReporter / HtmlReporter" as RP
 
 User -> CLI : analyze komutu
-CLI -> AS : analyze(rules_path, since, max_commits)
+CLI -> AS : analyze(rules_path, since, max_commits, include_graph)
 
 AS -> RS : load(rules_path)
 RS --> AS : RuleConfiguration

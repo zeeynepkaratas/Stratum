@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="$policy">
+  <title>Stratum | Mimari analiz raporu</title>
+  <style>$style</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-content">
+      <span class="brand">Stratum</span>
+      <span class="topbar-label">Çevrimdışı rapor</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="overview" aria-labelledby="report-title">
+      <div class="overview-title">
+        <h1 id="report-title">Mimari analiz raporu</h1>
+        <p id="repository"></p>
+      </div>
+      <dl class="metrics">
+        <div><dt>İncelenen commit</dt><dd id="metric-commits">0</dd></div>
+        <div><dt>Toplam ihlal olayı</dt><dd id="metric-events">0</dd></div>
+        <div><dt>Son commit’te aktif ihlal</dt><dd id="metric-active">0</dd></div>
+      </dl>
+    </section>
+
+    <section class="commit-panel" aria-labelledby="commit-label">
+      <div class="commit-field">
+        <label id="commit-label" for="commit-select">İncelenen commit</label>
+        <select id="commit-select"></select>
+      </div>
+      <div class="commit-meta" aria-live="polite">
+        <span id="commit-time"></span>
+        <span id="commit-coverage"></span>
+        <span id="commit-active"></span>
+      </div>
+      <p id="commit-unmatched" class="muted" hidden></p>
+    </section>
+
+    <div class="analysis-grid">
+      <section class="panel" aria-labelledby="graph-title">
+        <header class="panel-head">
+          <h2 id="graph-title">Bağımlılık grafı</h2>
+          <span id="graph-count" class="muted"></span>
+        </header>
+        <ul class="legend" aria-label="Graf göstergeleri">
+          <li><span></span>Bağımlılık</li>
+          <li><span class="legend-forbidden"></span>Yasak bağımlılık</li>
+          <li><span class="legend-cycle"></span>Döngü üyesi</li>
+        </ul>
+        <div id="graph" class="graph"></div>
+      </section>
+      <section class="panel" aria-labelledby="event-title">
+        <header class="panel-head">
+          <h2 id="event-title">İhlal olayları</h2>
+          <span id="event-count" class="muted"></span>
+        </header>
+        <div id="events" class="event-list"></div>
+      </section>
+    </div>
+
+    <section id="warning-panel" class="panel" aria-labelledby="warning-title" hidden>
+      <header class="panel-head"><h2 id="warning-title">Analiz uyarıları</h2></header>
+      <ul id="warnings" class="warnings"></ul>
+    </section>
+    <noscript>Commit’ler arasında geçiş yapmak ve grafı görüntülemek için JavaScript’i etkinleştirin.</noscript>
+  </main>
+  <script type="application/json" id="report-data">$payload</script>
+  <script>$script</script>
+</body>
+</html>
