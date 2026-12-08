@@ -1,4 +1,4 @@
-# Stratum v1.0.1 teslim listesi
+# Stratum v1.0.2 teslim listesi
 
 `check`, hiç modül bulunmadığında veya katman kapsamı eksik olduğunda çıkış kodu `2` döndürür. `--allow-unmatched` katmansız modüllere izin verir. Hiç modül bulunmazsa çıkış kodu yine `2` olur.
 

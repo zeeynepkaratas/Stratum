@@ -3,7 +3,7 @@
 
 ## 1. Programlama Dili
 
-Stratum v1.0.1 Python projelerini analiz eder.
+Stratum v1.0.2 Python projelerini analiz eder.
 
 Java, C#, JavaScript ve diger dillerin kaynak
 kod analizi kapsam disindadir.
@@ -45,7 +45,7 @@ Python modullerini kullanir.
 
 ## 4. Git Gecmisi
 
-v1.0.1'da first-parent commit gecmisi incelenir.
+v1.0.2'da first-parent commit gecmisi incelenir.
 
 Tum Git dallarinin ortak tarihcesi (tam DAG)
 analiz edilmez.
@@ -115,7 +115,7 @@ ayrica test edilmelidir.
 
 ## 10. Dogrulama Durumu
 
-Bu belgedeki davranislar v1.0.1 koduyla uyumludur.
+Bu belgedeki davranislar v1.0.2 koduyla uyumludur.
 Sinirlarin dogrulandigi testler ADR'lerin
 Dogrulama bolumlerinde ve
 [izlenebilirlik matrisinde](traceability.md) listelenir.

@@ -44,12 +44,12 @@ python -m pytest -v
 3. stratum komutu tanınmadı. pyproject.toml dosyasına project.scripts bölümü eklendi.
 4. main.py bulunamadı. Giriş noktası dosyası oluşturularak sorun çözüldü.
 
-## Mevcut Durum (v1.0.1)
+## Mevcut Durum (v1.0.2)
 
 - Python sanal ortamı ve Stratum paketi kurulabiliyor.
 - `stratum analyze` ve `stratum check` komutları çalışıyor.
 - Otomatik testlerin tamamı yerelde ve CI'da geçiyor.
 - Sekiz commitlik demo ve konsol, JSON ve HTML raporları üretilebiliyor.
 
-Kurulum sonrasında `pip show stratum-arch` sürümü `1.0.1` göstermelidir.
+Kurulum sonrasında `pip show stratum-arch` sürümü `1.0.2` göstermelidir.
 Eski bir sürüm görünüyorsa `python -m pip install -e ".[dev]"` komutunu yeniden çalıştırın.

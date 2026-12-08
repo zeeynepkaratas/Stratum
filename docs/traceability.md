@@ -3,7 +3,7 @@
 
 ## 1. Amac
 
-Bu belge v1.0.1'daki islevsel gereksinimleri
+Bu belge v1.0.2'daki islevsel gereksinimleri
 onlari karsilayan yazilim bilesenleri ve
 otomatik testlerle eslestirir.
 
@@ -58,4 +58,4 @@ testlerle kapsanir. Testler yerelde
 `python -m pytest -q` ile, CI'da Ubuntu/Python 3.11
 ve Windows/Python 3.13 uzerinde calisir.
 
-Bu matris v1.0.1 teslimini temel alir.
+Bu matris v1.0.2 teslimini temel alir.

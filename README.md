@@ -32,7 +32,7 @@ Stratum, Python projelerinin Git geçmişini inceleyerek mimari kural ihlallerin
 
 ## Proje Durumu
 
-v1.0.1 — Sekiz commitlik demo, konsol/JSON/çevrimdışı HTML raporları ve Stratum'un kendi mimarisini denetleyen kurallar hazır.
+v1.0.2 — Sekiz commitlik demo, konsol/JSON/çevrimdışı HTML raporları ve Stratum'un kendi mimarisini denetleyen kurallar hazır.
 
 Analiz statiktir. Fonksiyon içindeki ve `TYPE_CHECKING` altındaki import ifadeleri görülür. Dinamik import çağrıları kapsam dışıdır.
 

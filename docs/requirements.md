@@ -48,7 +48,7 @@ raporlar üreten bir yazılım analiz aracıdır.
 
 ## 5. Geliştirme Durumu
 
-v1.0.1 sürümünde F01-F12 gereksinimlerinin tamamı
+v1.0.2 sürümünde F01-F12 gereksinimlerinin tamamı
 uygulanmış ve otomatik testlerle doğrulanmıştır.
 Gereksinim, bileşen ve test eşleşmeleri
 [izlenebilirlik matrisinde](traceability.md) yer alır.
