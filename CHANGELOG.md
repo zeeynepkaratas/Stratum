@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 — unreleased
+## 1.1.0
 
 ### Added
 - `stratum init`: generates starter rules from the repository layout (layers per sub-package,

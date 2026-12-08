@@ -108,7 +108,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: stratum
-        uses: zeeynepkaratas/Stratum@v1
+        uses: zeeynepkaratas/Stratum@v1.1.0
         with:
           rules: stratum.yaml
       - if: ${{ !cancelled() && steps.stratum.outputs.sarif-written == 'true' }}
