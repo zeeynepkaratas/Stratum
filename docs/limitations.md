@@ -3,7 +3,7 @@
 
 ## 1. Programlama Dili
 
-Stratum'un ilk surumu Python projelerini analiz eder.
+Stratum v1.0.1 Python projelerini analiz eder.
 
 Java, C#, JavaScript ve diger dillerin kaynak
 kod analizi kapsam disindadir.
@@ -13,7 +13,7 @@ kod analizi kapsam disindadir.
 Stratum Python kodunu calistirmadan inceler.
 
 AST araciligiyla Import ve ImportFrom
-ifadelerini tespit etmeyi hedefler.
+ifadelerini tespit eder.
 
 Fonksiyon icindeki ve `TYPE_CHECKING` blogundaki statik
 import ifadeleri de kaydedilir. Bu ifadelerin calisma
@@ -28,7 +28,7 @@ butun iliskileri temsil etmek zorunda degildir.
 ## 3. Modul Cozumleme
 
 Stratum yerel Python modullerini ve goreli
-import iliskilerini cozumlemeyi hedefler.
+import iliskilerini cozumler.
 
 Paket kokleri, __init__.py dosyalari ve
 kaynak dosyalarinin konumu dikkate alinir.
@@ -45,7 +45,7 @@ Python modullerini kullanir.
 
 ## 4. Git Gecmisi
 
-Ilk surumde first-parent commit gecmisi incelenir.
+v1.0.1'da first-parent commit gecmisi incelenir.
 
 Tum Git dallarinin ortak tarihcesi (tam DAG)
 analiz edilmez.
@@ -93,6 +93,11 @@ Sifir ihlal bulunmasi, tek basina projenin
 kusursuz bir mimariye sahip oldugunu kanitlamaz.
 
 Katman esleme kapsamasi kontrol edilmelidir.
+`stratum check`, paket kokleri altinda hic modul
+bulamazsa veya bir modul hicbir katmanla eslesmezse
+temiz sonuc vermez ve `2` dondurur. Katmansiz modullere
+bilerek izin vermek icin `--allow-unmatched` kullanilir.
+`analyze` kapsami her commit icin raporlar.
 
 Bilerek eklenen bir yasak bagimliligin
 Stratum tarafindan tespit edilebildigi
@@ -110,8 +115,7 @@ ayrica test edilmelidir.
 
 ## 10. Dogrulama Durumu
 
-Bu belgede belirtilen davranislar tasarim
-hedefleri ve bilinen sinirlardir.
-
-Analiz motoru tamamlandikca sinirlar
-ve test sonuclari yeniden gozden gecirilecektir.
+Bu belgedeki davranislar v1.0.1 koduyla uyumludur.
+Sinirlarin dogrulandigi testler ADR'lerin
+Dogrulama bolumlerinde ve
+[izlenebilirlik matrisinde](traceability.md) listelenir.

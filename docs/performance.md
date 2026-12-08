@@ -19,4 +19,4 @@ python examples/benchmark_cache.py --commits 200 --runs 3
 
 Sıcak önbellekle medyan analiz süresi bu örnekte **%23,3** azaldı. Soğuk çalıştırmada 212 ham import ayrıştırması gerekti. Sıcak çalıştırmada ham import kayıtlarına 2.800 önbellek isabeti gerçekleşti. Süre, değişen dosya oranına ve kullanılan diske bağlıdır.
 
-Faz 9 doğrulamasında 52 test geçti. CLI alt süreçleri de ölçüldüğünde `stratum` paketinin satır kapsamı %95 oldu.
+Faz 9 doğrulamasında 52 test geçti ve CLI alt süreçleri de ölçüldüğünde `stratum` paketinin satır kapsamı %95 oldu. Güncel test sayısı ve sonuçları CI çalışmasında görülür.

@@ -101,6 +101,42 @@ def test_check_returns_0_1_or_2_and_checks_committed_head(git_repo):
     assert invalid.stdout == b"" and b"Traceback" not in invalid.stderr
 
 
+def test_check_fails_instead_of_passing_when_layer_coverage_is_incomplete(git_repo):
+    path, git = git_repo
+    view = _initial_commit(path, git)
+    view.write_bytes(FORBIDDEN_IMPORT)
+    git("commit", "-am", "introduce finding")
+    demo_rules = DEMO_RULES.read_text(encoding="utf-8")
+
+    def check_with(rules_text, *options):
+        rules = path.parent / "rules.yaml"
+        rules.write_text(rules_text, encoding="utf-8")
+        return _run("check", "--repo", path, "--rules", rules, *options)
+
+    wrong_root = check_with(demo_rules.replace('paket_kokleri: ["src"]', 'paket_kokleri: ["lib"]'))
+    assert wrong_root.returncode == 2, wrong_root.stdout
+    assert "paket_kokleri" in wrong_root.stderr.decode("utf-8")
+    assert check_with(
+        demo_rules.replace('paket_kokleri: ["src"]', 'paket_kokleri: ["lib"]'), "--allow-unmatched"
+    ).returncode == 2
+
+    # A typo in the UI pattern leaves the view unmatched and would silently disable K1.
+    typo = demo_rules.replace("stratum_demo.ui", "stratum_demo.gui")
+    unmatched = check_with(typo)
+    assert unmatched.returncode == 2, unmatched.stdout
+    assert "stratum_demo.ui.view" in unmatched.stderr.decode("utf-8")
+    assert b"Traceback" not in unmatched.stderr
+    assert check_with(typo, "--allow-unmatched").returncode == 0
+
+    (path / "src/stratum_demo/shared.py").write_bytes(b"from stratum_demo.data import db\n")
+    view.write_bytes(b"from stratum_demo import shared\n")
+    git("add", ".")
+    git("commit", "-m", "route the import through an unlayered module")
+    laundered = check_with(demo_rules)
+    assert laundered.returncode == 2 and "stratum_demo.shared" in laundered.stderr.decode("utf-8")
+    assert check_with(demo_rules, "--allow-unmatched").returncode == 0
+
+
 def test_cli_reports_bad_yaml_output_paths_and_arguments(git_repo):
     path, git = git_repo
     _initial_commit(path, git)

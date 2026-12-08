@@ -1,5 +1,3 @@
-
-
 # Stratum
 
 Python projelerinde mimari erozyonu analiz eden bir araç.
@@ -8,7 +6,7 @@ Python projelerinde mimari erozyonu analiz eden bir araç.
 
 Stratum, Python projelerinin Git geçmişini inceleyerek mimari kural ihlallerinin ne zaman ortaya çıktığını, nasıl değiştiğini ve nasıl düzeltilebileceğini gösterir.
 
-## Planlanan Özellikler
+## Özellikler
 
 - Python import bağımlılıklarını analiz etme
 
@@ -34,7 +32,7 @@ Stratum, Python projelerinin Git geçmişini inceleyerek mimari kural ihlallerin
 
 ## Proje Durumu
 
-v1.0 — Sekiz commitlik demo, konsol/JSON/çevrimdışı HTML raporları ve Stratum'un kendi mimarisini denetleyen kurallar hazır.
+v1.0.1 — Sekiz commitlik demo, konsol/JSON/çevrimdışı HTML raporları ve Stratum'un kendi mimarisini denetleyen kurallar hazır.
 
 Analiz statiktir. Fonksiyon içindeki ve `TYPE_CHECKING` altındaki import ifadeleri görülür. Dinamik import çağrıları kapsam dışıdır.
 
@@ -77,7 +75,7 @@ stratum check --repo DEPO_YOLU --rules KURALLAR.yaml
 Katman ve kural tanımları için [demo.yaml](demo.yaml) dosyasını kullan. Desenleri hedef deponun Python paketlerine göre düzenle.
 
 - `analyze` seçilen Git revizyonuna kadar first-parent geçmişini okur. `--rev`, `--since` ve `--max-commits` ile aralığı daraltabilirsin. `--since` için ISO-8601 tarih veya saat gir. Saat dilimi belirtilmezse UTC kullanılır.
-- `check` deponun commit edilmiş `HEAD` görüntüsünü inceler. Çıkış kodu temizse `0`, aktif ihlal varsa `1`, hata varsa `2` olur.
+- `check` deponun commit edilmiş `HEAD` görüntüsünü inceler. Çıkış kodu temizse `0`, aktif ihlal varsa `1`, hata varsa `2` olur. Paket kökleri altında hiç modül bulunamazsa veya bir modül hiçbir katmanla eşleşmezse kurallar sessizce devre dışı kalabileceği için `check` temiz sonuç vermez ve `2` döndürür. Katmansız modüllere bilerek izin vermek için `--allow-unmatched` kullan.
 - Her iki komut da `--no-cache` seçeneğini destekler. Varsayılan önbellek, deponun Git meta veri dizinindeki `stratum-cache` klasörüdür.
 - JSON şeması sürüm `1` ile `schema_version`, `history_complete`, `commits`, `events`, `coverage` ve `warnings` alanlarını taşır. Olay ve kapsam kayıtları `commit_sha` ile commit'e bağlanır.
 

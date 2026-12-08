@@ -32,6 +32,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             if options.command == "check":
                 report = service.analyze(options.rules, max_commits=1)
                 _write_output(ConsoleReporter().render(report), None)
+                # An incomplete layer mapping silently disables rules, so it must not pass as clean.
+                problem = report.commits[-1].coverage.problem(allow_unmatched=options.allow_unmatched)
+                if problem is not None:
+                    raise AnalysisError(f"Katman kapsamı eksik: {problem}")
                 return int(report.active_count > 0)
 
             report = service.analyze(
@@ -67,6 +71,11 @@ def _parser() -> argparse.ArgumentParser:
 
     check = commands.add_parser("check", help="HEAD commit'indeki aktif ihlalleri denetle")
     _add_common_arguments(check)
+    check.add_argument(
+        "--allow-unmatched",
+        action="store_true",
+        help="katmansız modüller varken de denetimi geçerli say (modül hiç yoksa yine hata verir)",
+    )
     return parser
 
 

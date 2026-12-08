@@ -21,4 +21,4 @@ Katman desenleri harf duyarlı eşleştirilir. Aynı desen iki katmanda tanımla
 
 ## Sonuçlar
 
-Yeni tür için bir kural uygulaması ve bir fabrika kaydı eklenir. Yapılandırma hataları analiz başlamadan bildirilir. Farklı desenlerin aynı modüle denk geldiği durum, ilgili commit'in modül listesiyle belirlenir.
+Yeni tür için bir kural uygulaması ve bir fabrika kaydı eklenir. Yapılandırma hataları analiz başlamadan bildirilir. Katman kuralları yalnızca eşleşen modüllere uygulandığı için eksik kapsam bir kuralı sessizce devre dışı bırakabilir. Bu nedenle `check`, hiç modül bulunamadığında veya katmansız modül kaldığında temiz sonuç vermez ve `2` döndürür. Bu davranış `test_cli.py` içinde yanlış paket kökü, desen yazım hatası ve katmansız modül üzerinden kurulan dolaylı bağımlılık ile doğrulanır. Farklı desenlerin aynı modüle denk geldiği durum, ilgili commit'in modül listesiyle belirlenir.

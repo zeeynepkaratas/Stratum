@@ -22,7 +22,7 @@ raporlar üreten bir yazılım analiz aracıdır.
 | F08 | Yasak bağımlılıkları ve SCC döngülerini bulma |
 | F09 | İhlallerin yaşam döngüsünü takip etme |
 | F10 | Gerekçe, kanıt ve düzeltme önerisi sunma |
-| F11 | Konsol, JSON ve planlı HTML raporu üretme |
+| F11 | Konsol, JSON ve çevrimdışı HTML raporu üretme |
 | F12 | Stratum'un kendi mimarisini denetleme |
 
 ## 3. Kapsam Dışı Özellikler
@@ -48,8 +48,10 @@ raporlar üreten bir yazılım analiz aracıdır.
 
 ## 5. Geliştirme Durumu
 
-Bu belge hedeflenen davranışları tanımlar.
-Mimari analiz motoru henüz geliştirilmemiştir.
+v1.0.1 sürümünde F01-F12 gereksinimlerinin tamamı
+uygulanmış ve otomatik testlerle doğrulanmıştır.
+Gereksinim, bileşen ve test eşleşmeleri
+[izlenebilirlik matrisinde](traceability.md) yer alır.
 
 
 ## 6. Kullanıcı Hikâyeleri
