@@ -1,125 +1,163 @@
 # Stratum
 
-Python projelerinde mimari erozyonu analiz eden bir araç.
+**Watch your architecture erode — commit by commit.**
 
-## Projenin Amacı
+[![CI](https://github.com/zeeynepkaratas/Stratum/actions/workflows/ci.yml/badge.svg)](https://github.com/zeeynepkaratas/Stratum/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+![Dependencies: GitPython, PyYAML](https://img.shields.io/badge/deps-GitPython%20%C2%B7%20PyYAML-lightgrey)
 
-Stratum, Python projelerinin Git geçmişini inceleyerek mimari kural ihlallerinin ne zaman ortaya çıktığını, nasıl değiştiğini ve nasıl düzeltilebileceğini gösterir.
+**English** · [Türkçe](README.tr.md)
 
-## Özellikler
+Linters tell you what is wrong *today*. Stratum replays the Git history of a Python project and
+tells you **when** each architecture violation appeared, **which commit** fixed it, and whether it
+came back. You describe your layers in a short YAML file; Stratum checks every commit, follows each
+violation through its lifetime and shows the exact import line as evidence.
 
-- Python import bağımlılıklarını analiz etme
+![Stratum report: erosion curve and violation lifelines for cosmicpython/code](docs/screenshots/showcase-light.png)
 
-- YAML ile mimari kurallar tanımlama
+<sub>176 commits of [cosmicpython/code](https://github.com/cosmicpython/code) analysed in ~5 s.
+Read the story in the [showcase](docs/showcase/README.md).</sub>
 
-- Git geçmişini commit bazında inceleme
+## Features
 
-- Mimari ihlalleri takip etme
+- **History, not snapshots.** Each violation gets a lifeline: *new → ongoing → resolved → reopened*,
+  over first-parent history, with the commit that introduced and the one that fixed it.
+- **Two rule types that cover most layered designs.** Forbidden dependencies between layers (with
+  per-module exceptions) and import cycles (strongly connected components).
+- **Evidence you can click.** Every finding points to the file, line and import statement.
+- **Starts in a minute.** `stratum init` reads the repository layout and writes a starter rule file
+  that already covers every module.
+- **Fits pull requests.** `stratum check` exits `1` on violations, writes SARIF for code scanning
+  and a Markdown job summary, and ships as a reusable GitHub Action.
+- **A report you can send.** A single offline HTML file with an erosion curve, violation lifelines,
+  a layered dependency graph, light/dark themes and a TR/EN switch. No network, strict CSP.
+- **Fast and static.** Imports are read with `ast`; the analysed code is never executed. Parsed
+  imports are cached by blob SHA, so re-analysing a long history takes seconds.
+- **Bilingual.** Rule files accept English or Turkish keys; output follows `--lang` or `STRATUM_LANG`.
 
-- Konsol, JSON ve HTML raporları oluşturma
+## Quick start
 
-## Kullanılan Teknolojiler
-
-- Python
-
-- Git
-
-- PyYAML
-
-- pytest
-
-- GitPython
-
-## Proje Durumu
-
-v1.0.2 — Sekiz commitlik demo, konsol/JSON/çevrimdışı HTML raporları ve Stratum'un kendi mimarisini denetleyen kurallar hazır.
-
-Analiz statiktir. Fonksiyon içindeki ve `TYPE_CHECKING` altındaki import ifadeleri görülür. Dinamik import çağrıları kapsam dışıdır.
-
-## Kurulum
-
-Python 3.11 veya üzeri ve Git gereklidir.
-
-### Sanal ortam oluşturma
+Requires Python 3.11+ and Git.
 
 ```powershell
-python -m venv .venv
+git clone https://github.com/zeeynepkaratas/Stratum
+python -m pip install ./Stratum
 ```
 
-### Sanal ortamı etkinleştirme
+In the repository you want to check:
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+stratum init --output stratum.yaml --lang en
+stratum check --rules stratum.yaml --repo . --lang en
+stratum analyze --rules stratum.yaml --repo . --format html --output stratum.html --lang en
 ```
 
-### Gerekli paketleri yükleme
+`init` proposes one layer per sub-package and forbids imports from inner layers (domain, services)
+to outer ones (adapters, entrypoints). It is a strict starting point: review it before you rely on it.
 
-```powershell
-python -m pip install -e ".[dev]"
+## Rules
+
+```yaml
+version: 1
+package_roots: ["src"]
+layers:
+  domain: ["shop.domain", "shop.domain.*"]
+  service_layer: ["shop.service_layer", "shop.service_layer.*"]
+  adapters: ["shop.adapters", "shop.adapters.*"]
+rules:
+  - id: no-domain-to-adapters
+    type: forbidden_dependency
+    source_layer: domain
+    target_layer: adapters
+    reason: "The domain must not know how data is stored."
+    fix: "Define a port in the domain and implement it in adapters."
+  - id: no-cycles
+    type: no_cycles
+    reason: "Import cycles force modules to change together."
+    fix: "Move the shared part into its own module."
 ```
 
-### Stratum'u çalıştırma
+Patterns are matched against dotted module names under `package_roots`. `check` refuses to report a
+clean result when no module is found or a module matches no layer, because a rule that matches
+nothing passes silently; use `--allow-unmatched` to accept unlayered modules on purpose. Turkish keys
+(`surum`, `paket_kokleri`, `katmanlar`, `kurallar`, `tur: yasak_bagimlilik | dongu_yasagi`, …) work
+the same way; see [demo.yaml](demo.yaml).
 
-```powershell
-stratum --help
+## Commands
+
+| Command | What it does |
+|---|---|
+| `stratum analyze` | Replays history up to `--rev` (default `HEAD`); narrow it with `--since` and `--max-commits`. Formats: `console`, `json`, `html`, `markdown`, `sarif`. |
+| `stratum check` | Checks the committed `HEAD`. Exit code `0` clean, `1` violations, `2` error or incomplete layer coverage. `--sarif FILE`, `--summary FILE`. |
+| `stratum init` | Writes starter rules from the `HEAD` layout. `--output`, `--force`, `--lang`. |
+| `stratum serve` | Local web form on `127.0.0.1` to pick a repository, edit rules and open the report. |
+
+All analysis commands accept `--no-cache` and `--lang tr|en`. The cache lives in the repository's Git
+directory (`stratum-cache`). JSON output is versioned (`schema_version: 1`).
+
+## GitHub Action
+
+```yaml
+# .github/workflows/architecture.yml
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  stratum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: stratum
+        uses: zeeynepkaratas/Stratum@v1
+        with:
+          rules: stratum.yaml
+      - if: ${{ !cancelled() && steps.stratum.outputs.sarif-written == 'true' }}
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ steps.stratum.outputs.sarif-file }}
+          category: stratum
 ```
 
-### Bir Git deposunu analiz etme
+The job fails on violations, the run page shows a summary table, and with code scanning enabled
+each violation appears on the offending import line of the pull request. A relative `rules` path is
+resolved from the `repo` input. When layer coverage is incomplete the job fails with exit code `2`,
+the summary says so, and no SARIF is written, so an empty report never closes open alerts. Full example:
+[examples/workflows/stratum.yml](examples/workflows/stratum.yml).
 
-Yerel analiz ekranını `stratum serve` ile başlat ve terminalde yazan bağlantıyı aç. Ekranda depo yolunu ve commit sınırını girip YAML kurallarını düzenleyebilirsin. Örnek depo hazırsa **Demoyu aç** seçeneğini kullan. Rapor en çok aktif ihlalin göründüğü commit’te açılır ve zaman çizelgesinden diğer commit’lere geçilir. Arayüz `127.0.0.1` adresinde çalışır ve formdaki YAML’ı geçici dosyada kullanır.
-
-```powershell
-stratum analyze --repo DEPO_YOLU --rules KURALLAR.yaml
-stratum analyze --repo DEPO_YOLU --rules KURALLAR.yaml --format json --output rapor.json
-stratum check --repo DEPO_YOLU --rules KURALLAR.yaml
-```
-
-Katman ve kural tanımları için [demo.yaml](demo.yaml) dosyasını kullan. Desenleri hedef deponun Python paketlerine göre düzenle.
-
-- `analyze` seçilen Git revizyonuna kadar first-parent geçmişini okur. `--rev`, `--since` ve `--max-commits` ile aralığı daraltabilirsin. `--since` için ISO-8601 tarih veya saat gir. Saat dilimi belirtilmezse UTC kullanılır.
-- `check` deponun commit edilmiş `HEAD` görüntüsünü inceler. Çıkış kodu temizse `0`, aktif ihlal varsa `1`, hata varsa `2` olur. Paket kökleri altında hiç modül bulunamazsa veya bir modül hiçbir katmanla eşleşmezse kurallar sessizce devre dışı kalabileceği için `check` temiz sonuç vermez ve `2` döndürür. Katmansız modüllere bilerek izin vermek için `--allow-unmatched` kullan.
-- Her iki komut da `--no-cache` seçeneğini destekler. Varsayılan önbellek, deponun Git meta veri dizinindeki `stratum-cache` klasörüdür.
-- JSON şeması sürüm `1` ile `schema_version`, `history_complete`, `commits`, `events`, `coverage` ve `warnings` alanlarını taşır. Olay ve kapsam kayıtları `commit_sha` ile commit'e bağlanır.
-
-### Sekiz commitlik demo
-
-Projenin kök dizininde çalıştır:
-
-```powershell
-python examples/build_demo_repo.py --report-dir examples/demo_repo/reports
-```
-
-Bu komut depoyu ve üç raporu üretir. Komutları ayrı ayrı çalıştırmak için:
+## Try the demo
 
 ```powershell
 python examples/build_demo_repo.py
-stratum analyze --repo examples/demo_repo --rules demo.yaml
-stratum analyze --repo examples/demo_repo --rules demo.yaml --format json --output rapor.json
 stratum analyze --repo examples/demo_repo --rules demo.yaml --format html --output reports/demo.html
-stratum check --repo examples/demo_repo --rules demo.yaml
 ```
 
-K1 yasak bağımlılığı 4. commit'te başlar ve 7. commit'te çözülür. K2 servis döngüsü 6. commit'te başlar ve 8. commit'te çözülür. Son commit'te `check` çıkış kodu `0` döndürür. Farklı bir klasör için `python examples/build_demo_repo.py YENI_KLASOR` kullan.
+An eight-commit repository where a forbidden UI → data import appears in commit 4 and is fixed in
+commit 7, and a service cycle appears in commit 6 and is fixed in commit 8.
+[Pre-rendered report](reports/demo.html) · [expected events](examples/expected_events.json).
 
-[Beklenen olaylar](examples/expected_events.json) · [Örnek konsol çıktısı](docs/demo-logs/console.txt) · [Örnek JSON raporu](docs/demo-logs/report.json) · [Örnek HTML raporu](reports/demo.html) · [Çevrimdışı tarayıcı kontrolü](docs/offline-report-check.md) · [Performans ölçümü](docs/performance.md)
+## How it works
 
-### Mimariyi kodla karşılaştırma
+```
+CommitSource ─► ImportExtractor ─► ModuleResolver ─► GraphBuilder ─► RuleEngine ─► ViolationTracker ─► Reporters
+   (Git)            (ast)            (per commit)      (imports)      (rules)        (lifelines)       (console/json/html/md/sarif)
+```
 
-| UML | Kod | Kontrol |
-|---|---|---|
-| [Bileşen](docs/uml/component.puml) | [Portlar](src/stratum/application/ports.py), [CLI bileşimi](src/stratum/interface/main.py) | [Self-audit](tests/test_self_audit.py) |
-| [Sınıf](docs/uml/class.puml) | [Domain modelleri](src/stratum/domain/models.py), [Kurallar](src/stratum/domain/rules) | [Kural motoru](tests/test_rule_engine.py) |
-| [Sıra](docs/uml/sequence.puml) | [AnalysisService](src/stratum/application/analysis_service.py) | [Analiz akışı](tests/test_analysis_service.py) |
-| [Durum](docs/uml/state.puml) | [ViolationTracker](src/stratum/application/violation_tracker.py) | [Olay geçişleri](tests/test_violation_tracker.py) |
-| [Etkinlik](docs/uml/activity.puml) | [CommitImportReader](src/stratum/application/commit_import_reader.py), [DiskParseCache](src/stratum/infrastructure/disk_parse_cache.py) | [Önbellek ve dosya taşıma](tests/test_disk_cache.py) |
-| [Kullanım durumu](docs/uml/use-case.puml) | [analyze ve check](src/stratum/interface/main.py) | [Terminal](tests/test_cli.py), [Sekiz commit demo](tests/test_e2e_demo.py) |
+Stratum is built the way it asks you to build: Domain, Application (ports), Infrastructure
+(adapters) and Interface layers, with [its own rules](stratum.yaml) checked in CI on every push.
+Design decisions are recorded in [14 ADRs](docs/adr); diagrams are in [docs/uml](docs/uml).
+Known limits — dynamic imports are not seen, and side-branch commits are only visible through
+their merge (first-parent history) — are listed in
+[docs/limitations.md](docs/limitations.md).
 
-Stratum'un kendi kaynaklarını denetlemek için `stratum check --repo . --rules stratum.yaml --no-cache` çalıştır. GitHub Actions, Linux ve Windows üzerinde testleri ve bu komutu çalıştırır. Testte oluşturulan geçici dalda kasıtlı Domain → Infrastructure importu `SA02` kuralını ve çıkış kodu `1`i tetikler. Temiz depoda kapsamın tam olduğu ayrıca doğrulanır.
-
-[11 mimari karar](docs/adr) · [Analiz sınırları](docs/limitations.md) · [Teslim listesi](releases/v1.0/README.md) · [Sunum](docs/presentation/Stratum-v1.0-Sunum.pptx)
-
-### Testleri çalıştırma
+## Development
 
 ```powershell
-python -m pytest -v
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+python -m pytest
+stratum check --repo . --rules stratum.yaml --no-cache
 ```
+
+Stratum started as a project for a software design and architecture course; v1.0.2 is the frozen
+course delivery ([releases/v1.0](releases/v1.0/README.md)).

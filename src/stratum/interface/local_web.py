@@ -13,7 +13,8 @@ from stratum.application.report_model import ReportModel
 from stratum.interface.reporters.html_reporter import HtmlReporter
 
 
-_STARTER = """surum: 1
+_STARTER = {
+    "tr": """surum: 1
 paket_kokleri: ["src"]
 katmanlar:
   uygulama: ["projem", "projem.*"]
@@ -22,14 +23,50 @@ kurallar:
     tur: dongu_yasagi
     gerekce: "Döngüler modülleri birbirine bağlar."
     duzeltme: "Ortak sorumluluğu ayrı bir modüle taşı."
-"""
+""",
+    "en": """version: 1
+package_roots: ["src"]
+layers:
+  app: ["myproject", "myproject.*"]
+rules:
+  - id: no-cycles
+    type: no_cycles
+    reason: "Cycles tie modules together."
+    fix: "Move the shared responsibility into its own module."
+""",
+}
+
+_FORM_TEXT = {
+    "tr": {
+        "title": "Depo analizi", "workspace": "Yerel analiz", "heading": "Git deposunu analiz et",
+        "intro": "Yerel depo yolunu ve mimari kurallarını gir. Rapor, ihlallerin Git geçmişinde nasıl değiştiğini gösterir.",
+        "repo_label": "Git deposunun klasör yolu", "repo_placeholder": "C:\\Projeler\\ornek-proje",
+        "limit_label": "En yeni kaç commit?", "rules_label": "YAML kuralları",
+        "rules_hint": "Paket kökünü ve katman desenlerini hedef deponun Python modüllerine göre düzenle. "
+                      "Başlangıç dosyası için: stratum init",
+        "submit": "Depoyu analiz et", "demo": "Demoyu aç",
+        "invalid": "Bir depo yolu ve 1 ile 500 arasında bir commit sayısı gir.",
+    },
+    "en": {
+        "title": "Repository analysis", "workspace": "Local analysis", "heading": "Analyze a Git repository",
+        "intro": "Enter a local repository path and its architecture rules. The report shows how violations "
+                 "changed across the Git history.",
+        "repo_label": "Repository folder", "repo_placeholder": "/path/to/project",
+        "limit_label": "How many recent commits?", "rules_label": "YAML rules",
+        "rules_hint": "Adjust the package root and layer patterns to the target repository's Python modules. "
+                      "For a starter file run: stratum init",
+        "submit": "Analyze repository", "demo": "Open the demo",
+        "invalid": "Enter a repository path and a commit count between 1 and 500.",
+    },
+}
 
 RunAnalysis = Callable[[Path, Path, int], ReportModel]
 
 
 class LocalAnalysisServer(HTTPServer):
-    def __init__(self, port: int, directory: Path, analyze: RunAnalysis) -> None:
+    def __init__(self, port: int, directory: Path, analyze: RunAnalysis, language: str = "tr") -> None:
         super().__init__(("127.0.0.1", port), _AnalysisHandler)
+        self.language = language if language in _FORM_TEXT else "tr"
         self.origin = f"http://127.0.0.1:{self.server_port}"
         self.token = token_urlsafe(32)
         self.analyze = analyze
@@ -48,7 +85,7 @@ class _AnalysisHandler(BaseHTTPRequestHandler):
         if not self._valid_host():
             self.send_error(403)
         elif self.path == "/":
-            repo, rules = self.server.demo or ("", _STARTER)
+            repo, rules = self.server.demo or ("", _STARTER[self.server.language])
             self._form(repo, rules, "40")
         elif self.path == "/style.css":
             css = files("stratum.interface.reporters").joinpath("html_report.css").read_text(encoding="utf-8")
@@ -88,8 +125,10 @@ class _AnalysisHandler(BaseHTTPRequestHandler):
         try:
             max_commits = int(limit) if limit.isascii() and limit.isdecimal() and len(limit) <= 3 else 0
             if not 1 <= max_commits <= 500 or not repo:
-                raise AnalysisError("Bir depo yolu ve 1 ile 500 arasında bir commit sayısı gir.")
-            report = _render_analysis(Path(repo).expanduser().resolve(), rules, max_commits, self.server.analyze)
+                raise AnalysisError(_FORM_TEXT[self.server.language]["invalid"])
+            report = _render_analysis(
+                Path(repo).expanduser().resolve(), rules, max_commits, self.server.analyze, self.server.language,
+            )
         except (AnalysisError, OSError, ValueError) as error:
             self._form(repo, rules, limit, str(error))
             return
@@ -100,11 +139,15 @@ class _AnalysisHandler(BaseHTTPRequestHandler):
 
     def _form(self, repo: str, rules: str, limit: str, error: str = "") -> None:
         template = files("stratum.interface").joinpath("analysis_form.html").read_text(encoding="utf-8")
+        text = _FORM_TEXT[self.server.language]
         html = Template(template).substitute(
+            {key: escape(value) for key, value in text.items()},
+            lang=self.server.language,
             repo=escape(repo), rules=escape(rules), limit=escape(limit), token=escape(self.server.token),
             error=f'<p class="form-error" role="alert">{escape(error)}</p>' if error else "",
             demo_button=(
-                '<button type="submit" class="secondary" name="demo" value="1" formnovalidate>Demoyu aç</button>'
+                '<button type="submit" class="secondary" name="demo" value="1" formnovalidate>'
+                f'{escape(text["demo"])}</button>'
                 if self.server.demo else ""
             ),
         )
@@ -124,7 +167,7 @@ class _AnalysisHandler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
-def _render_analysis(repo: Path, rules: str, limit: int, analyze: RunAnalysis) -> str:
+def _render_analysis(repo: Path, rules: str, limit: int, analyze: RunAnalysis, language: str = "tr") -> str:
     with TemporaryDirectory(prefix="stratum-rules-") as directory:
         path = Path(directory) / "rules.yaml"
         path.write_text(rules, encoding="utf-8")
@@ -132,13 +175,13 @@ def _render_analysis(repo: Path, rules: str, limit: int, analyze: RunAnalysis) -
             report = analyze(repo, path, limit)
         except AnalysisError as error:
             raise AnalysisError(str(error).removeprefix(f"{path}: ")) from error
-    return HtmlReporter(repo.name, workspace=True).render(report)
+    return HtmlReporter(repo.name, workspace=True, language=language).render(report)
 
 
-def serve(port: int, analyze: RunAnalysis) -> None:
+def serve(port: int, analyze: RunAnalysis, language: str = "tr") -> None:
     if not 0 <= port <= 65535:
         raise AnalysisError("Port numarası 0 ile 65535 arasında olmalı.")
-    with LocalAnalysisServer(port, Path.cwd(), analyze) as server:
+    with LocalAnalysisServer(port, Path.cwd(), analyze, language) as server:
         print(server.origin, flush=True)
         try:
             server.serve_forever()

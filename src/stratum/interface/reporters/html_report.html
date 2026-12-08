@@ -3,74 +3,131 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <meta http-equiv="Content-Security-Policy" content="$policy">
-  <title>Stratum | Mimari analiz raporu</title>
+  <title>Stratum</title>
   <style>$style</style>
 </head>
 <body>
   <header class="topbar">
     <div class="shell topbar-content">
-      <span class="brand">Stratum</span>
-      $navigation
+      <span class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <path class="logo-top" d="M4 9.5 16 4l12 5.5L16 15z"/>
+          <path class="logo-mid" d="m4 16 12 5.5L28 16"/>
+          <path class="logo-low" d="m4 22.5 12 5.5 12-5.5"/>
+        </svg>
+        Stratum
+      </span>
+      <nav class="topbar-actions" aria-label="Report">
+        $navigation
+        <div class="segmented" role="group" aria-label="Language / Dil">
+          <button type="button" data-lang="tr">TR</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button type="button" id="theme-toggle" class="icon-button" data-i18n-label="theme_toggle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </nav>
     </div>
   </header>
+
   <main class="shell">
-    <section class="overview" aria-labelledby="report-title">
-      <div class="overview-title">
-        <h1 id="report-title">Mimari analiz raporu</h1>
-        <p id="repository"></p>
+    <section class="hero" aria-labelledby="repository">
+      <div class="hero-text">
+        <p class="eyebrow" data-i18n="eyebrow">Mimari erozyon raporu</p>
+        <h1 id="repository"></h1>
+        <p id="history-note" class="hero-note"></p>
       </div>
       <dl class="metrics">
-        <div><dt>İncelenen commit</dt><dd id="metric-commits">0</dd></div>
-        <div><dt>Toplam ihlal olayı</dt><dd id="metric-events">0</dd></div>
-        <div><dt>Son commit’te aktif ihlal</dt><dd id="metric-active">0</dd></div>
+        <div><dt data-i18n="metric_commits">İncelenen commit</dt><dd id="metric-commits">0</dd></div>
+        <div><dt data-i18n="metric_introduced">Ortaya çıkan ihlal</dt><dd id="metric-introduced">0</dd></div>
+        <div><dt data-i18n="metric_resolved">Çözülen ihlal</dt><dd id="metric-resolved" class="good">0</dd></div>
+        <div><dt data-i18n="metric_active">Şu an aktif</dt><dd id="metric-active">0</dd></div>
+        <div><dt data-i18n="metric_lifetime">Ortalama ömür</dt><dd id="metric-lifetime">–</dd></div>
       </dl>
     </section>
 
-    <section class="commit-panel" aria-labelledby="commit-label">
-      <div class="commit-field">
-        <label id="commit-label" for="commit-select">İncelenen commit</label>
+    <section class="panel" aria-labelledby="erosion-title">
+      <header class="panel-head">
+        <div>
+          <h2 id="erosion-title" data-i18n="erosion_title">Mimari aşınma eğrisi</h2>
+          <p class="panel-sub" data-i18n="erosion_hint">Her sütun bir commit. Seçmek için tıkla veya ← → tuşlarını kullan.</p>
+        </div>
+        <ul class="legend">
+          <li><span class="dot new"></span><span data-i18n="legend_introduced">İhlal başladı</span></li>
+          <li><span class="dot resolved"></span><span data-i18n="legend_resolved">İhlal çözüldü</span></li>
+        </ul>
+      </header>
+      <div id="commit-track" class="chart"></div>
+    </section>
+
+    <section class="panel" id="lifeline-panel" aria-labelledby="lifeline-title">
+      <header class="panel-head">
+        <div>
+          <h2 id="lifeline-title" data-i18n="lifeline_title">İhlal yaşam çizgileri</h2>
+          <p class="panel-sub" data-i18n="lifeline_hint">Her satır bir ihlal: başladığı commit'ten çözüldüğü commit'e kadar.</p>
+        </div>
+        <ul class="legend">
+          <li><span class="swatch forbidden"></span><span data-i18n="legend_forbidden">Yasak bağımlılık</span></li>
+          <li><span class="swatch cycle"></span><span data-i18n="legend_cycle">Döngü</span></li>
+        </ul>
+      </header>
+      <div id="lifelines" class="chart lifelines"></div>
+    </section>
+
+    <section class="commit-bar" aria-labelledby="commit-label">
+      <div class="commit-picker">
+        <button type="button" id="previous-commit" class="icon-button" data-i18n-label="previous">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <label id="commit-label" for="commit-select" class="visually-hidden" data-i18n="commit_label">İncelenen commit</label>
         <select id="commit-select"></select>
+        <button type="button" id="next-commit" class="icon-button" data-i18n-label="next">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
       </div>
-      <section id="timeline" aria-labelledby="timeline-title" hidden>
-        <div class="timeline-head"><h2 id="timeline-title">Commit zaman çizelgesi</h2><span id="timeline-range" class="muted"></span></div>
-        <div id="commit-track" class="commit-track"></div>
-      </section>
-      <div class="commit-meta" aria-live="polite">
-        <span id="commit-time"></span>
-        <span id="commit-coverage"></span>
-        <span id="commit-active"></span>
+      <div class="chips" aria-live="polite">
+        <span id="commit-sha" class="chip mono"></span>
+        <span id="commit-time" class="chip"></span>
+        <span id="commit-coverage" class="chip"></span>
+        <span id="commit-active" class="chip"></span>
       </div>
-      <p id="commit-unmatched" class="muted" hidden></p>
+      <p id="commit-unmatched" class="notice" hidden></p>
     </section>
 
     <div class="analysis-grid">
       <section class="panel" aria-labelledby="graph-title">
         <header class="panel-head">
-          <h2 id="graph-title">Bağımlılık grafı</h2>
-          <span id="graph-count" class="muted"></span>
+          <div>
+            <h2 id="graph-title" data-i18n="graph_title">Katmanlara göre bağımlılık grafı</h2>
+            <p id="graph-count" class="panel-sub"></p>
+          </div>
+          <ul class="legend">
+            <li><span class="line"></span><span data-i18n="legend_dependency">Bağımlılık</span></li>
+            <li><span class="line forbidden"></span><span data-i18n="legend_forbidden">Yasak bağımlılık</span></li>
+            <li><span class="line cycle"></span><span data-i18n="legend_cycle">Döngü</span></li>
+          </ul>
         </header>
-        <ul class="legend" aria-label="Graf göstergeleri">
-          <li><span></span>Bağımlılık</li>
-          <li><span class="legend-forbidden"></span>Yasak bağımlılık</li>
-          <li><span class="legend-cycle"></span>Döngü üyesi</li>
-        </ul>
         <div id="graph" class="graph"></div>
       </section>
       <section class="panel" aria-labelledby="event-title">
         <header class="panel-head">
-          <h2 id="event-title">İhlal olayları</h2>
-          <span id="event-count" class="muted"></span>
+          <div>
+            <h2 id="event-title" data-i18n="events_title">Bu commit'teki ihlal olayları</h2>
+            <p id="event-count" class="panel-sub"></p>
+          </div>
         </header>
         <div id="events" class="event-list"></div>
       </section>
     </div>
 
     <section id="warning-panel" class="panel" aria-labelledby="warning-title" hidden>
-      <header class="panel-head"><h2 id="warning-title">Analiz uyarıları</h2></header>
+      <header class="panel-head"><h2 id="warning-title" data-i18n="warnings_title">Analiz uyarıları</h2></header>
       <ul id="warnings" class="warnings"></ul>
     </section>
-    <noscript>Commit’ler arasında geçiş yapmak ve grafı görüntülemek için JavaScript’i etkinleştirin.</noscript>
+    <noscript>Bu rapor JavaScript ile çizilir. / This report needs JavaScript.</noscript>
+    <footer class="footer"><span id="generator"></span><span data-i18n="footer_offline">Ağ bağlantısı olmadan çalışır.</span></footer>
   </main>
   <script type="application/json" id="report-data">$payload</script>
   <script>$script</script>

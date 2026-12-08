@@ -3,192 +3,481 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-oNGQISCMZGQ72/XQKXU0DSauEcmmf5Pl6zYwNkXkahg='; script-src 'sha256-yu6d2twFiHidZgpWW9SxwJ8w7DQ+6mYLK35jPropGj4='; base-uri 'none'; form-action 'none'">
-  <title>Stratum | Mimari analiz raporu</title>
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-/WDCFFdGWP3QO+tyBaP0PkUjEUlyw0nJrdCTW+yqRLQ='; script-src 'sha256-E8Njg5aaCBZNdNJvgorYfZoCpiqZdgtqlFUN5vXdd4E='; base-uri 'none'; form-action 'none'">
+  <title>Stratum</title>
   <style>:root {
   color-scheme: light;
-  font: 16px/1.5 system-ui, sans-serif;
-  color: #14253b;
-  background: #eef2f7;
-  --border: #d8e0ea;
-  --muted: #53647a;
-  --accent: #285b9d;
-  --edge: #637895;
-  --forbidden: #b72437;
-  --cycle: #a06309;
+  --bg: #f3f5fa;
+  --surface: #ffffff;
+  --surface-2: #f6f8fc;
+  --border: #dfe5ef;
+  --text: #0f1b2d;
+  --muted: #5d6c83;
+  --accent: #2f6fde;
+  --accent-soft: #e5eefc;
+  --forbidden: #d42f4a;
+  --forbidden-soft: #fde8ec;
+  --cycle: #c27a00;
+  --cycle-soft: #fff2d9;
+  --good: #14935f;
+  --good-soft: #e1f5ec;
+  --edge: #8a99b0;
+  --strata-1: #2f6fde;
+  --strata-2: #5b8def;
+  --strata-3: #9db8f5;
+  --shadow: 0 1px 2px rgb(15 27 45 / .05), 0 8px 24px rgb(15 27 45 / .06);
+  font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a101d;
+  --surface: #111a2b;
+  --surface-2: #0d1524;
+  --border: #22314b;
+  --text: #e6edf7;
+  --muted: #8d9db6;
+  --accent: #6ea8ff;
+  --accent-soft: #17284a;
+  --forbidden: #ff667c;
+  --forbidden-soft: #3a1621;
+  --cycle: #ffb648;
+  --cycle-soft: #3a2a10;
+  --good: #3ddc97;
+  --good-soft: #0f3326;
+  --edge: #5b6c88;
+  --strata-1: #6ea8ff;
+  --strata-2: #4a7fd9;
+  --strata-3: #2c4f8f;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 10px 30px rgb(0 0 0 / .25);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0a101d;
+    --surface: #111a2b;
+    --surface-2: #0d1524;
+    --border: #22314b;
+    --text: #e6edf7;
+    --muted: #8d9db6;
+    --accent: #6ea8ff;
+    --accent-soft: #17284a;
+    --forbidden: #ff667c;
+    --forbidden-soft: #3a1621;
+    --cycle: #ffb648;
+    --cycle-soft: #3a2a10;
+    --good: #3ddc97;
+    --good-soft: #0f3326;
+    --edge: #5b6c88;
+    --strata-1: #6ea8ff;
+    --strata-2: #4a7fd9;
+    --strata-3: #2c4f8f;
+    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 10px 30px rgb(0 0 0 / .25);
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; }
-.shell { width: min(1240px, calc(100% - 48px)); margin-inline: auto; }
-.topbar { background: #14253b; color: #fff; }
-.topbar-content { display: flex; align-items: center; justify-content: space-between; min-height: 58px; }
-.brand { font-size: 1.12rem; font-weight: 730; letter-spacing: .025em; }
-.topbar-label { color: #d7e3f1; font-size: .84rem; }
-main { padding-block: 34px 48px; }
+body { margin: 0; min-height: 100vh; }
 h1, h2, p, dl, dd { margin: 0; }
-h1 { font-size: clamp(1.85rem, 4vw, 2.7rem); font-weight: 740; line-height: 1.12; letter-spacing: -.04em; }
-h2 { font-size: 1.06rem; letter-spacing: -.012em; }
-.overview-title p { margin-top: 10px; color: var(--muted); overflow-wrap: anywhere; }
-.metrics { margin-top: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.metrics > div { background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 16px 19px; }
-.metrics dt { color: var(--muted); font-size: .87rem; }
-.metrics dd { font-size: 1.9rem; font-weight: 710; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.commit-panel, .panel { border: 1px solid var(--border); border-radius: 11px; background: #fff; min-width: 0; }
-.commit-panel { margin-block: 17px; padding: 15px 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
-.commit-field { display: flex; align-items: center; gap: 13px; min-width: 0; }
-.commit-field label { font-size: .88rem; font-weight: 700; }
-select { max-width: 100%; min-width: 0; font: inherit; color: inherit; background: #f6f8fb; padding: 7px 9px; border: 1px solid #a9b8ca; border-radius: 6px; }
-select:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.commit-meta { display: flex; gap: 9px 24px; flex-wrap: wrap; color: var(--muted); font-size: .85rem; }
-.timeline-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin: 4px 0 7px; }
-.commit-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(112px, 1fr); gap: 7px; overflow-x: auto; padding: 3px 3px 7px; }
-.commit-step { font: inherit; color: inherit; background: #f6f8fb; border: 1px solid var(--border); border-top: 3px solid #90a5bd; border-radius: 6px; padding: 6px 8px; text-align: left; cursor: pointer; }
-.commit-step strong, .commit-step span, .commit-step small { display: block; }
-.commit-step strong { font-size: .87rem; }
-.commit-step span, .commit-step small { color: var(--muted); font-size: .74rem; }
-.commit-step small { min-height: 1.1em; }
-.commit-step.has-violations { border-top-color: var(--forbidden); }
-.commit-step[aria-pressed="true"] { border-color: var(--accent); background: #e3eefb; }
-.commit-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.setup { max-width: 900px; }
-.setup-form { display: grid; gap: 14px; padding: 22px; margin-top: 22px; }
-.setup-form label { display: grid; gap: 5px; font-weight: 650; }
-.setup-form input, .setup-form textarea { display: block; width: 100%; border: 1px solid #a9b8ca; padding: 9px 11px; border-radius: 6px; color: inherit; font: inherit; background: #f6f8fb; }
-.setup-form textarea { font-family: ui-monospace, monospace; font-weight: 400; font-size: .86rem; resize: vertical; }
-.setup-form button { width: fit-content; padding: 8px 14px; color: #fff; font: inherit; font-weight: 650; background: var(--accent); border: 1px solid var(--accent); border-radius: 6px; cursor: pointer; }
-.setup-form button.secondary { background: white; color: var(--accent); }
-.setup-actions { display: flex; flex-wrap: wrap; gap: 9px; }
-.form-error { margin-top: 14px; border-left: 4px solid var(--forbidden); padding: 9px 12px; color: #86172b; background: #fce5e9; overflow-wrap: anywhere; }
-.muted { color: var(--muted); font-size: .85rem; }
-.analysis-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.panel-head { padding: 16px 18px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0 18px 11px; list-style: none; font-size: .76rem; color: var(--muted); }
-.legend li { display: flex; align-items: center; gap: 6px; }
-.legend span { width: 16px; border-top: 2px solid var(--edge); }
-.legend .legend-forbidden { border-color: var(--forbidden); }
-.legend .legend-cycle { border: 2px solid var(--cycle); border-radius: 2px; height: 9px; }
-.graph { margin: 0 13px 13px; overflow: auto; max-height: 600px; border-radius: 7px; border: 1px solid #e1e7ee; background: #f7f9fc; }
-.graph svg { display: block; margin-inline: auto; }
-.group-bg { fill: #edf2f9; stroke: #d8e1ed; }
-.group-label { fill: #3d536e; font-size: 13px; font-weight: 660; }
-.graph-node rect { fill: #fff; stroke: #97a9bf; }
-.graph-node text { fill: #1a2d44; font-size: 13px; font-weight: 620; }
-.graph-node.cycle rect { fill: #fff1d9; stroke: var(--cycle); stroke-width: 1.8; }
-.edge { stroke: var(--edge); stroke-width: 1.5; fill: none; }
-.edge.cycle { stroke: var(--cycle); stroke-width: 2.2; }
-.edge.forbidden { stroke: var(--forbidden); stroke-width: 2.6; }
+button, select, input, textarea { font: inherit; color: inherit; }
+.shell { width: min(1280px, calc(100% - 48px)); margin-inline: auto; }
+.mono, code, pre { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Top bar */
+.topbar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.topbar-content { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 760; font-size: 1.1rem; letter-spacing: .01em; }
+.logo { width: 28px; height: 28px; fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.logo-top { fill: var(--strata-1); stroke: var(--strata-1); }
+.logo-mid { stroke: var(--strata-2); }
+.logo-low { stroke: var(--strata-3); }
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+.nav-label, .topbar-label { color: var(--muted); font-size: .84rem; }
+.nav-link { color: var(--accent); font-weight: 650; font-size: .88rem; text-decoration: none; padding: 6px 10px; border-radius: 8px; }
+.nav-link:hover { background: var(--accent-soft); }
+.segmented { display: inline-flex; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); }
+.segmented button { border: 0; background: none; padding: 3px 9px; border-radius: 6px; font-size: .78rem; font-weight: 700; color: var(--muted); cursor: pointer; }
+.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.icon-button { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); cursor: pointer; }
+.icon-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.icon-button:disabled { opacity: .4; cursor: default; }
+
+main { padding-block: 30px 40px; display: grid; gap: 18px; }
+
+/* Hero */
+.hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 28px 28px 24px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+.hero::after { content: ""; position: absolute; inset: auto -10% -55% 45%; height: 150%; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(-8deg, transparent 0 18px, color-mix(in srgb, var(--strata-3) 22%, transparent) 18px 20px, transparent 20px 34px, color-mix(in srgb, var(--strata-2) 16%, transparent) 34px 36px);
+  mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 70%); }
+.hero-text, .metrics { position: relative; z-index: 1; }
+.eyebrow { color: var(--accent); font-size: .78rem; font-weight: 760; letter-spacing: .09em; text-transform: uppercase; }
+h1 { margin-top: 6px; font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 780; line-height: 1.1; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.hero-note { margin-top: 8px; color: var(--muted); max-width: 70ch; }
+.metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.metrics > div { padding: 13px 15px; border: 1px solid var(--border); border-radius: 12px; background: color-mix(in srgb, var(--surface-2) 85%, transparent); }
+.metrics dt { color: var(--muted); font-size: .8rem; }
+.metrics dd { font-size: 1.75rem; font-weight: 760; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.metrics dd.bad { color: var(--forbidden); }
+.metrics dd.good { color: var(--good); }
+
+/* Panels */
+.panel { min-width: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.panel-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px 18px; padding: 16px 18px 10px; }
+h2 { font-size: 1.02rem; font-weight: 720; letter-spacing: -.01em; }
+.panel-sub { margin-top: 2px; color: var(--muted); font-size: .82rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: .78rem; color: var(--muted); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; }
+.dot.new { background: var(--forbidden); }
+.dot.resolved { background: var(--good); }
+.swatch { width: 18px; height: 8px; border-radius: 4px; }
+.swatch.forbidden { background: var(--forbidden); }
+.swatch.cycle { background: var(--cycle); }
+.line { width: 18px; border-top: 2px solid var(--edge); }
+.line.forbidden { border-color: var(--forbidden); border-top-width: 3px; }
+.line.cycle { border-color: var(--cycle); border-top-style: dashed; }
+
+/* Charts */
+.chart { padding: 4px 14px 14px; overflow-x: auto; }
+.chart svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.lifelines { max-height: 560px; overflow-y: auto; }
+.axis { stroke: var(--border); }
+.grid-line { stroke: var(--border); stroke-dasharray: 3 4; }
+.axis-label { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.area { fill: color-mix(in srgb, var(--forbidden) 16%, transparent); }
+.area-line { fill: none; stroke: var(--forbidden); stroke-width: 2; stroke-linejoin: round; }
+.column { fill: transparent; cursor: pointer; }
+.column:hover { fill: color-mix(in srgb, var(--accent) 8%, transparent); }
+.column.selected { fill: color-mix(in srgb, var(--accent) 14%, transparent); }
+.selected-line { stroke: var(--accent); stroke-width: 1.5; }
+.marker-new { fill: var(--forbidden); stroke: var(--surface); stroke-width: 2; }
+.marker-resolved { fill: var(--good); stroke: var(--surface); stroke-width: 2; }
+.lane-label { fill: var(--text); font-size: 11.5px; font-weight: 650; }
+.lane-sub { fill: var(--muted); font-size: 10px; }
+.lane-bg { fill: var(--surface-2); }
+.bar { cursor: pointer; }
+.bar.forbidden { fill: var(--forbidden); }
+.bar.cycle { fill: var(--cycle); }
+.bar.open { opacity: .9; }
+.bar:hover, .bar.focused { filter: brightness(1.12); stroke: var(--text); stroke-width: 1.5; }
+.bar-cap { fill: var(--good); }
+.empty { padding: 16px 18px 20px; color: var(--muted); font-size: .88rem; }
+
+/* Commit bar */
+.commit-bar { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); position: sticky; top: 68px; z-index: 4; }
+.commit-picker { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.commit-picker select { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-2); font-weight: 600; text-overflow: ellipsis; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .8rem; }
+.chip:empty { display: none; }
+.chip.alert { color: var(--forbidden); border-color: color-mix(in srgb, var(--forbidden) 40%, transparent); background: var(--forbidden-soft); font-weight: 650; }
+.chip.ok { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, transparent); background: var(--good-soft); font-weight: 650; }
+.notice { padding: 8px 12px; border-radius: 9px; background: var(--cycle-soft); color: var(--text); font-size: .84rem; overflow-wrap: anywhere; }
+
+/* Graph */
+.analysis-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.graph { margin: 0 14px 14px; overflow: auto; max-height: 760px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.graph svg { display: block; width: 100%; min-width: 560px; height: auto; margin: 0 auto; }
+.band { fill: color-mix(in srgb, var(--accent) 5%, transparent); stroke: var(--border); }
+.band:nth-of-type(even) { fill: color-mix(in srgb, var(--accent) 9%, transparent); }
+.band-label { fill: var(--accent); font-size: 12px; font-weight: 760; letter-spacing: .04em; text-transform: uppercase; }
+.band-count { fill: var(--muted); font-size: 11px; }
+.graph-node rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.2; }
+.graph-node text { fill: var(--text); font-size: 12px; font-weight: 600; }
+.graph-node.cycle rect { fill: var(--cycle-soft); stroke: var(--cycle); stroke-width: 1.8; }
+.graph-node.forbidden rect { stroke: var(--forbidden); stroke-width: 1.8; }
+.edge { fill: none; stroke: var(--edge); stroke-width: 1.3; opacity: .55; transition: opacity .15s; }
+.edge.cycle { stroke: var(--cycle); stroke-width: 2.2; stroke-dasharray: 6 4; opacity: 1; }
+.edge.forbidden { stroke: var(--forbidden); stroke-width: 2.6; opacity: 1; }
 .marker { fill: var(--edge); }
 .marker.cycle { fill: var(--cycle); }
 .marker.forbidden { fill: var(--forbidden); }
-.event-list { padding: 0 13px 13px; display: grid; gap: 8px; }
-.event { min-width: 0; border: 1px solid var(--border); border-radius: 7px; background: #f9fbfd; }
-.event summary { padding: 10px 11px; cursor: pointer; }
-.event summary strong { margin-right: 7px; }
-.event-modules { display: block; margin: 4px 0 0 14px; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
-.status { display: inline-block; color: #224671; background: #e2edf9; border-radius: 4px; padding: 1px 6px; font-size: .74rem; }
-.status.new, .status.reopened { color: #87182a; background: #fce5e9; }
-.status.resolved { color: #23603f; background: #e3f3e8; }
-.status.baseline_present { color: #704607; background: #faedcf; }
-.event-body { border-top: 1px solid var(--border); padding: 11px; font-size: .85rem; overflow-wrap: anywhere; }
-.event-body dt { font-weight: 700; }
-.event-body dd { margin-bottom: 9px; }
-.event-body ul { padding-left: 18px; margin: 0; }
-.event-body pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 3px 0 8px; background: #eaf0f7; padding: 5px 7px; border-radius: 4px; }
-.empty { padding: 14px; font-size: .87rem; color: var(--muted); }
-#warning-panel { margin-top: 16px; }
-.warnings { margin: 0 0 14px; padding: 0 34px; font-size: .85rem; overflow-wrap: anywhere; }
+.graph.focusing .edge, .graph.focusing .graph-node { opacity: .15; }
+.graph.focusing .edge.focus { opacity: 1; stroke-width: 2.6; }
+.graph.focusing .graph-node.focus { opacity: 1; }
 
-@media (max-width: 900px) {
+/* Events */
+.event-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 10px; padding: 0 14px 14px; align-items: start; }
+.event { border: 1px solid var(--border); border-left: 4px solid var(--edge); border-radius: 12px; background: var(--surface-2); min-width: 0; }
+.event.kind-forbidden { border-left-color: var(--forbidden); }
+.event.kind-cycle { border-left-color: var(--cycle); }
+.event[open] { background: var(--surface); }
+.event summary { list-style: none; cursor: pointer; padding: 11px 13px; display: grid; gap: 4px; }
+.event summary::-webkit-details-marker { display: none; }
+.event-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.event-title strong { font-size: .95rem; }
+.event-modules { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+.event-life { color: var(--muted); font-size: .76rem; }
+.status { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); }
+.status.new, .status.reopened { color: var(--forbidden); background: var(--forbidden-soft); }
+.status.resolved { color: var(--good); background: var(--good-soft); }
+.status.baseline_present { color: var(--cycle); background: var(--cycle-soft); }
+.event-body { display: grid; gap: 10px; padding: 2px 13px 13px; font-size: .86rem; overflow-wrap: anywhere; }
+.event-body h3 { margin: 0 0 2px; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.event-body p { margin: 0; }
+.evidence { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.evidence li { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.evidence .location { display: block; padding: 4px 9px; font-size: .76rem; color: var(--muted); background: var(--surface-2); border-bottom: 1px solid var(--border); }
+.evidence pre { margin: 0; padding: 7px 9px; white-space: pre-wrap; font-size: .8rem; }
+
+.warnings { margin: 0; padding: 0 18px 16px 36px; font-size: .84rem; overflow-wrap: anywhere; color: var(--muted); }
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding-top: 6px; color: var(--muted); font-size: .78rem; }
+
+/* Local analysis form (stratum serve) */
+.setup { max-width: 900px; }
+.overview-title p { margin-top: 8px; color: var(--muted); }
+.setup-form { display: grid; gap: 14px; padding: 22px; margin-top: 18px; }
+.setup-form label { display: grid; gap: 6px; font-weight: 650; }
+.setup-form input, .setup-form textarea { display: block; width: 100%; border: 1px solid var(--border); padding: 9px 11px; border-radius: 9px; background: var(--surface-2); }
+.setup-form textarea { font-family: ui-monospace, Consolas, monospace; font-weight: 400; font-size: .85rem; resize: vertical; }
+.setup-form button { width: fit-content; padding: 9px 16px; color: #fff; font-weight: 700; background: var(--accent); border: 1px solid var(--accent); border-radius: 9px; cursor: pointer; }
+.setup-form button.secondary { background: transparent; color: var(--accent); }
+.setup-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.form-error { margin-top: 14px; border-left: 4px solid var(--forbidden); padding: 9px 12px; background: var(--forbidden-soft); overflow-wrap: anywhere; border-radius: 8px; }
+.muted { color: var(--muted); font-size: .85rem; }
+
+@media (max-width: 1000px) {
   .analysis-grid { grid-template-columns: minmax(0, 1fr); }
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 540px) {
-  .shell { width: calc(100% - 24px); }
-  main { padding-block: 24px; }
-  .metrics { gap: 6px; }
-  .metrics > div { padding: 9px; }
-  .metrics dt { font-size: .72rem; }
-  .metrics dd { font-size: 1.45rem; }
-  .commit-field { align-items: stretch; flex-direction: column; gap: 5px; }
-  .commit-field select { width: 100%; text-overflow: ellipsis; }
+@media (max-width: 560px) {
+  .shell { width: calc(100% - 22px); }
+  .hero { padding: 20px 16px; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .commit-bar { position: static; }
+  .nav-label { display: none; }
 }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
   <header class="topbar">
     <div class="shell topbar-content">
-      <span class="brand">Stratum</span>
-      <span class="topbar-label">Çevrimdışı rapor</span>
+      <span class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <path class="logo-top" d="M4 9.5 16 4l12 5.5L16 15z"/>
+          <path class="logo-mid" d="m4 16 12 5.5L28 16"/>
+          <path class="logo-low" d="m4 22.5 12 5.5 12-5.5"/>
+        </svg>
+        Stratum
+      </span>
+      <nav class="topbar-actions" aria-label="Report">
+        <span class="nav-label" data-i18n="nav_offline">Çevrimdışı rapor</span>
+        <div class="segmented" role="group" aria-label="Language / Dil">
+          <button type="button" data-lang="tr">TR</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button type="button" id="theme-toggle" class="icon-button" data-i18n-label="theme_toggle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </nav>
     </div>
   </header>
+
   <main class="shell">
-    <section class="overview" aria-labelledby="report-title">
-      <div class="overview-title">
-        <h1 id="report-title">Mimari analiz raporu</h1>
-        <p id="repository"></p>
+    <section class="hero" aria-labelledby="repository">
+      <div class="hero-text">
+        <p class="eyebrow" data-i18n="eyebrow">Mimari erozyon raporu</p>
+        <h1 id="repository"></h1>
+        <p id="history-note" class="hero-note"></p>
       </div>
       <dl class="metrics">
-        <div><dt>İncelenen commit</dt><dd id="metric-commits">0</dd></div>
-        <div><dt>Toplam ihlal olayı</dt><dd id="metric-events">0</dd></div>
-        <div><dt>Son commit’te aktif ihlal</dt><dd id="metric-active">0</dd></div>
+        <div><dt data-i18n="metric_commits">İncelenen commit</dt><dd id="metric-commits">0</dd></div>
+        <div><dt data-i18n="metric_introduced">Ortaya çıkan ihlal</dt><dd id="metric-introduced">0</dd></div>
+        <div><dt data-i18n="metric_resolved">Çözülen ihlal</dt><dd id="metric-resolved" class="good">0</dd></div>
+        <div><dt data-i18n="metric_active">Şu an aktif</dt><dd id="metric-active">0</dd></div>
+        <div><dt data-i18n="metric_lifetime">Ortalama ömür</dt><dd id="metric-lifetime">–</dd></div>
       </dl>
     </section>
 
-    <section class="commit-panel" aria-labelledby="commit-label">
-      <div class="commit-field">
-        <label id="commit-label" for="commit-select">İncelenen commit</label>
+    <section class="panel" aria-labelledby="erosion-title">
+      <header class="panel-head">
+        <div>
+          <h2 id="erosion-title" data-i18n="erosion_title">Mimari aşınma eğrisi</h2>
+          <p class="panel-sub" data-i18n="erosion_hint">Her sütun bir commit. Seçmek için tıkla veya ← → tuşlarını kullan.</p>
+        </div>
+        <ul class="legend">
+          <li><span class="dot new"></span><span data-i18n="legend_introduced">İhlal başladı</span></li>
+          <li><span class="dot resolved"></span><span data-i18n="legend_resolved">İhlal çözüldü</span></li>
+        </ul>
+      </header>
+      <div id="commit-track" class="chart"></div>
+    </section>
+
+    <section class="panel" id="lifeline-panel" aria-labelledby="lifeline-title">
+      <header class="panel-head">
+        <div>
+          <h2 id="lifeline-title" data-i18n="lifeline_title">İhlal yaşam çizgileri</h2>
+          <p class="panel-sub" data-i18n="lifeline_hint">Her satır bir ihlal: başladığı commit'ten çözüldüğü commit'e kadar.</p>
+        </div>
+        <ul class="legend">
+          <li><span class="swatch forbidden"></span><span data-i18n="legend_forbidden">Yasak bağımlılık</span></li>
+          <li><span class="swatch cycle"></span><span data-i18n="legend_cycle">Döngü</span></li>
+        </ul>
+      </header>
+      <div id="lifelines" class="chart lifelines"></div>
+    </section>
+
+    <section class="commit-bar" aria-labelledby="commit-label">
+      <div class="commit-picker">
+        <button type="button" id="previous-commit" class="icon-button" data-i18n-label="previous">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <label id="commit-label" for="commit-select" class="visually-hidden" data-i18n="commit_label">İncelenen commit</label>
         <select id="commit-select"></select>
+        <button type="button" id="next-commit" class="icon-button" data-i18n-label="next">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
       </div>
-      <section id="timeline" aria-labelledby="timeline-title" hidden>
-        <div class="timeline-head"><h2 id="timeline-title">Commit zaman çizelgesi</h2><span id="timeline-range" class="muted"></span></div>
-        <div id="commit-track" class="commit-track"></div>
-      </section>
-      <div class="commit-meta" aria-live="polite">
-        <span id="commit-time"></span>
-        <span id="commit-coverage"></span>
-        <span id="commit-active"></span>
+      <div class="chips" aria-live="polite">
+        <span id="commit-sha" class="chip mono"></span>
+        <span id="commit-time" class="chip"></span>
+        <span id="commit-coverage" class="chip"></span>
+        <span id="commit-active" class="chip"></span>
       </div>
-      <p id="commit-unmatched" class="muted" hidden></p>
+      <p id="commit-unmatched" class="notice" hidden></p>
     </section>
 
     <div class="analysis-grid">
       <section class="panel" aria-labelledby="graph-title">
         <header class="panel-head">
-          <h2 id="graph-title">Bağımlılık grafı</h2>
-          <span id="graph-count" class="muted"></span>
+          <div>
+            <h2 id="graph-title" data-i18n="graph_title">Katmanlara göre bağımlılık grafı</h2>
+            <p id="graph-count" class="panel-sub"></p>
+          </div>
+          <ul class="legend">
+            <li><span class="line"></span><span data-i18n="legend_dependency">Bağımlılık</span></li>
+            <li><span class="line forbidden"></span><span data-i18n="legend_forbidden">Yasak bağımlılık</span></li>
+            <li><span class="line cycle"></span><span data-i18n="legend_cycle">Döngü</span></li>
+          </ul>
         </header>
-        <ul class="legend" aria-label="Graf göstergeleri">
-          <li><span></span>Bağımlılık</li>
-          <li><span class="legend-forbidden"></span>Yasak bağımlılık</li>
-          <li><span class="legend-cycle"></span>Döngü üyesi</li>
-        </ul>
         <div id="graph" class="graph"></div>
       </section>
       <section class="panel" aria-labelledby="event-title">
         <header class="panel-head">
-          <h2 id="event-title">İhlal olayları</h2>
-          <span id="event-count" class="muted"></span>
+          <div>
+            <h2 id="event-title" data-i18n="events_title">Bu commit'teki ihlal olayları</h2>
+            <p id="event-count" class="panel-sub"></p>
+          </div>
         </header>
         <div id="events" class="event-list"></div>
       </section>
     </div>
 
     <section id="warning-panel" class="panel" aria-labelledby="warning-title" hidden>
-      <header class="panel-head"><h2 id="warning-title">Analiz uyarıları</h2></header>
+      <header class="panel-head"><h2 id="warning-title" data-i18n="warnings_title">Analiz uyarıları</h2></header>
       <ul id="warnings" class="warnings"></ul>
     </section>
-    <noscript>Commit’ler arasında geçiş yapmak ve grafı görüntülemek için JavaScript’i etkinleştirin.</noscript>
+    <noscript>Bu rapor JavaScript ile çizilir. / This report needs JavaScript.</noscript>
+    <footer class="footer"><span id="generator"></span><span data-i18n="footer_offline">Ağ bağlantısı olmadan çalışır.</span></footer>
   </main>
-  <script type="application/json" id="report-data">{"schema_version":1,"history_complete":true,"commits":[{"sha":"2601c61006808e4033d0c6a2abf649f9743db429","message":"Add clean layer packages","committed_at":"2026-10-20T12:01:00+00:00","active_count":0},{"sha":"cde7ee8508c298e20a99ee00e7012259a15ee721","message":"Add service helpers","committed_at":"2026-10-20T12:02:00+00:00","active_count":0},{"sha":"0bc9fed88a7b03cffc4e9b5988dc0043ceeca447","message":"Add UI through the service","committed_at":"2026-10-20T12:03:00+00:00","active_count":0},{"sha":"b540dbefb9dae395322053f84130d501e83988bf","message":"Introduce direct UI to data dependency","committed_at":"2026-10-20T12:04:00+00:00","active_count":1},{"sha":"63e56bb8544813ae92e56aaa5318cd176b4d2cab","message":"Add unrelated demo notes","committed_at":"2026-10-20T12:05:00+00:00","active_count":1},{"sha":"27dd5ce067357418f44d2d3bf4f116e27bda3685","message":"Introduce a service cycle","committed_at":"2026-10-20T12:06:00+00:00","active_count":2},{"sha":"c6ba5a32ab839c96b95fc2dab0cedb38509aa317","message":"Route UI through the service again","committed_at":"2026-10-20T12:07:00+00:00","active_count":1},{"sha":"76ff7289cee5cc012f34b2a9a888608f83053f61","message":"Break the service cycle","committed_at":"2026-10-20T12:08:00+00:00","active_count":0}],"events":[{"commit_sha":"b540dbefb9dae395322053f84130d501e83988bf","status":"new","violation_id":"K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db","rule_id":"K1","modules":["stratum_demo.ui.view","stratum_demo.data.db"],"reason":"UI doğrudan veri katmanını tanımamalı.","suggestion":"Erişimi servis üzerinden yönlendir.","evidence":[{"file_path":"src/stratum_demo/ui/view.py","line_number":1,"statement":"from ..data import db"}]},{"commit_sha":"63e56bb8544813ae92e56aaa5318cd176b4d2cab","status":"ongoing","violation_id":"K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db","rule_id":"K1","modules":["stratum_demo.ui.view","stratum_demo.data.db"],"reason":"UI doğrudan veri katmanını tanımamalı.","suggestion":"Erişimi servis üzerinden yönlendir.","evidence":[{"file_path":"src/stratum_demo/ui/view.py","line_number":1,"statement":"from ..data import db"}]},{"commit_sha":"27dd5ce067357418f44d2d3bf4f116e27bda3685","status":"ongoing","violation_id":"K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db","rule_id":"K1","modules":["stratum_demo.ui.view","stratum_demo.data.db"],"reason":"UI doğrudan veri katmanını tanımamalı.","suggestion":"Erişimi servis üzerinden yönlendir.","evidence":[{"file_path":"src/stratum_demo/ui/view.py","line_number":1,"statement":"from ..data import db"}]},{"commit_sha":"27dd5ce067357418f44d2d3bf4f116e27bda3685","status":"new","violation_id":"K2|scc|stratum_demo.service.a,stratum_demo.service.b","rule_id":"K2","modules":["stratum_demo.service.a","stratum_demo.service.b"],"reason":"Karşılıklı import değişimi zorlaştırır.","suggestion":"Bağımlılık yönünü değiştir.","evidence":[{"file_path":"src/stratum_demo/service/a.py","line_number":2,"statement":"from . import b"},{"file_path":"src/stratum_demo/service/b.py","line_number":1,"statement":"from . import a"}]},{"commit_sha":"c6ba5a32ab839c96b95fc2dab0cedb38509aa317","status":"resolved","violation_id":"K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db","rule_id":"K1","modules":["stratum_demo.ui.view","stratum_demo.data.db"],"reason":"UI doğrudan veri katmanını tanımamalı.","suggestion":"Erişimi servis üzerinden yönlendir.","evidence":[{"file_path":"src/stratum_demo/ui/view.py","line_number":1,"statement":"from ..data import db"}]},{"commit_sha":"c6ba5a32ab839c96b95fc2dab0cedb38509aa317","status":"ongoing","violation_id":"K2|scc|stratum_demo.service.a,stratum_demo.service.b","rule_id":"K2","modules":["stratum_demo.service.a","stratum_demo.service.b"],"reason":"Karşılıklı import değişimi zorlaştırır.","suggestion":"Bağımlılık yönünü değiştir.","evidence":[{"file_path":"src/stratum_demo/service/a.py","line_number":2,"statement":"from . import b"},{"file_path":"src/stratum_demo/service/b.py","line_number":1,"statement":"from . import a"}]},{"commit_sha":"76ff7289cee5cc012f34b2a9a888608f83053f61","status":"resolved","violation_id":"K2|scc|stratum_demo.service.a,stratum_demo.service.b","rule_id":"K2","modules":["stratum_demo.service.a","stratum_demo.service.b"],"reason":"Karşılıklı import değişimi zorlaştırır.","suggestion":"Bağımlılık yönünü değiştir.","evidence":[{"file_path":"src/stratum_demo/service/a.py","line_number":2,"statement":"from . import b"},{"file_path":"src/stratum_demo/service/b.py","line_number":1,"statement":"from . import a"}]}],"coverage":[{"commit_sha":"2601c61006808e4033d0c6a2abf649f9743db429","total_modules":4,"matched_modules":4,"unmatched_modules":[]},{"commit_sha":"cde7ee8508c298e20a99ee00e7012259a15ee721","total_modules":6,"matched_modules":6,"unmatched_modules":[]},{"commit_sha":"0bc9fed88a7b03cffc4e9b5988dc0043ceeca447","total_modules":7,"matched_modules":7,"unmatched_modules":[]},{"commit_sha":"b540dbefb9dae395322053f84130d501e83988bf","total_modules":7,"matched_modules":7,"unmatched_modules":[]},{"commit_sha":"63e56bb8544813ae92e56aaa5318cd176b4d2cab","total_modules":7,"matched_modules":7,"unmatched_modules":[]},{"commit_sha":"27dd5ce067357418f44d2d3bf4f116e27bda3685","total_modules":7,"matched_modules":7,"unmatched_modules":[]},{"commit_sha":"c6ba5a32ab839c96b95fc2dab0cedb38509aa317","total_modules":7,"matched_modules":7,"unmatched_modules":[]},{"commit_sha":"76ff7289cee5cc012f34b2a9a888608f83053f61","total_modules":7,"matched_modules":7,"unmatched_modules":[]}],"warnings":[],"repository":"demo_repo","graphs":{"2601c61006808e4033d0c6a2abf649f9743db429":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.ui"],"edges":[]},"cde7ee8508c298e20a99ee00e7012259a15ee721":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"]]},"0bc9fed88a7b03cffc4e9b5988dc0043ceeca447":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui","stratum_demo.ui.view"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"],["stratum_demo.ui.view","stratum_demo.service.a"]]},"b540dbefb9dae395322053f84130d501e83988bf":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui","stratum_demo.ui.view"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"],["stratum_demo.ui.view","stratum_demo.data.db"]]},"63e56bb8544813ae92e56aaa5318cd176b4d2cab":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui","stratum_demo.ui.view"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"],["stratum_demo.ui.view","stratum_demo.data.db"]]},"27dd5ce067357418f44d2d3bf4f116e27bda3685":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui","stratum_demo.ui.view"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"],["stratum_demo.service.a","stratum_demo.service.b"],["stratum_demo.service.b","stratum_demo.service.a"],["stratum_demo.ui.view","stratum_demo.data.db"]]},"c6ba5a32ab839c96b95fc2dab0cedb38509aa317":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui","stratum_demo.ui.view"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"],["stratum_demo.service.a","stratum_demo.service.b"],["stratum_demo.service.b","stratum_demo.service.a"],["stratum_demo.ui.view","stratum_demo.service.a"]]},"76ff7289cee5cc012f34b2a9a888608f83053f61":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui","stratum_demo.ui.view"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"],["stratum_demo.service.a","stratum_demo.service.b"],["stratum_demo.ui.view","stratum_demo.service.a"]]}}}</script>
+  <script type="application/json" id="report-data">{"schema_version":1,"history_complete":true,"commits":[{"sha":"2601c61006808e4033d0c6a2abf649f9743db429","message":"Add clean layer packages","committed_at":"2026-10-20T12:01:00+00:00","active_count":0},{"sha":"cde7ee8508c298e20a99ee00e7012259a15ee721","message":"Add service helpers","committed_at":"2026-10-20T12:02:00+00:00","active_count":0},{"sha":"0bc9fed88a7b03cffc4e9b5988dc0043ceeca447","message":"Add UI through the service","committed_at":"2026-10-20T12:03:00+00:00","active_count":0},{"sha":"b540dbefb9dae395322053f84130d501e83988bf","message":"Introduce direct UI to data dependency","committed_at":"2026-10-20T12:04:00+00:00","active_count":1},{"sha":"63e56bb8544813ae92e56aaa5318cd176b4d2cab","message":"Add unrelated demo notes","committed_at":"2026-10-20T12:05:00+00:00","active_count":1},{"sha":"27dd5ce067357418f44d2d3bf4f116e27bda3685","message":"Introduce a service cycle","committed_at":"2026-10-20T12:06:00+00:00","active_count":2},{"sha":"c6ba5a32ab839c96b95fc2dab0cedb38509aa317","message":"Route UI through the service again","committed_at":"2026-10-20T12:07:00+00:00","active_count":1},{"sha":"76ff7289cee5cc012f34b2a9a888608f83053f61","message":"Break the service cycle","committed_at":"2026-10-20T12:08:00+00:00","active_count":0}],"events":[{"commit_sha":"b540dbefb9dae395322053f84130d501e83988bf","status":"new","violation_id":"K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db","rule_id":"K1","modules":["stratum_demo.ui.view","stratum_demo.data.db"],"reason":"UI doğrudan veri katmanını tanımamalı.","suggestion":"Erişimi servis üzerinden yönlendir.","evidence":[{"file_path":"src/stratum_demo/ui/view.py","line_number":1,"statement":"from ..data import db"}]},{"commit_sha":"63e56bb8544813ae92e56aaa5318cd176b4d2cab","status":"ongoing","violation_id":"K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db","rule_id":"K1","modules":["stratum_demo.ui.view","stratum_demo.data.db"],"reason":"UI doğrudan veri katmanını tanımamalı.","suggestion":"Erişimi servis üzerinden yönlendir.","evidence":[{"file_path":"src/stratum_demo/ui/view.py","line_number":1,"statement":"from ..data import db"}]},{"commit_sha":"27dd5ce067357418f44d2d3bf4f116e27bda3685","status":"ongoing","violation_id":"K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db","rule_id":"K1","modules":["stratum_demo.ui.view","stratum_demo.data.db"],"reason":"UI doğrudan veri katmanını tanımamalı.","suggestion":"Erişimi servis üzerinden yönlendir.","evidence":[{"file_path":"src/stratum_demo/ui/view.py","line_number":1,"statement":"from ..data import db"}]},{"commit_sha":"27dd5ce067357418f44d2d3bf4f116e27bda3685","status":"new","violation_id":"K2|scc|stratum_demo.service.a,stratum_demo.service.b","rule_id":"K2","modules":["stratum_demo.service.a","stratum_demo.service.b"],"reason":"Karşılıklı import değişimi zorlaştırır.","suggestion":"Bağımlılık yönünü değiştir.","evidence":[{"file_path":"src/stratum_demo/service/a.py","line_number":2,"statement":"from . import b"},{"file_path":"src/stratum_demo/service/b.py","line_number":1,"statement":"from . import a"}]},{"commit_sha":"c6ba5a32ab839c96b95fc2dab0cedb38509aa317","status":"resolved","violation_id":"K1|forbidden|stratum_demo.ui.view|stratum_demo.data.db","rule_id":"K1","modules":["stratum_demo.ui.view","stratum_demo.data.db"],"reason":"UI doğrudan veri katmanını tanımamalı.","suggestion":"Erişimi servis üzerinden yönlendir.","evidence":[{"file_path":"src/stratum_demo/ui/view.py","line_number":1,"statement":"from ..data import db"}]},{"commit_sha":"c6ba5a32ab839c96b95fc2dab0cedb38509aa317","status":"ongoing","violation_id":"K2|scc|stratum_demo.service.a,stratum_demo.service.b","rule_id":"K2","modules":["stratum_demo.service.a","stratum_demo.service.b"],"reason":"Karşılıklı import değişimi zorlaştırır.","suggestion":"Bağımlılık yönünü değiştir.","evidence":[{"file_path":"src/stratum_demo/service/a.py","line_number":2,"statement":"from . import b"},{"file_path":"src/stratum_demo/service/b.py","line_number":1,"statement":"from . import a"}]},{"commit_sha":"76ff7289cee5cc012f34b2a9a888608f83053f61","status":"resolved","violation_id":"K2|scc|stratum_demo.service.a,stratum_demo.service.b","rule_id":"K2","modules":["stratum_demo.service.a","stratum_demo.service.b"],"reason":"Karşılıklı import değişimi zorlaştırır.","suggestion":"Bağımlılık yönünü değiştir.","evidence":[{"file_path":"src/stratum_demo/service/a.py","line_number":2,"statement":"from . import b"},{"file_path":"src/stratum_demo/service/b.py","line_number":1,"statement":"from . import a"}]}],"coverage":[{"commit_sha":"2601c61006808e4033d0c6a2abf649f9743db429","total_modules":4,"matched_modules":4,"unmatched_modules":[]},{"commit_sha":"cde7ee8508c298e20a99ee00e7012259a15ee721","total_modules":6,"matched_modules":6,"unmatched_modules":[]},{"commit_sha":"0bc9fed88a7b03cffc4e9b5988dc0043ceeca447","total_modules":7,"matched_modules":7,"unmatched_modules":[]},{"commit_sha":"b540dbefb9dae395322053f84130d501e83988bf","total_modules":7,"matched_modules":7,"unmatched_modules":[]},{"commit_sha":"63e56bb8544813ae92e56aaa5318cd176b4d2cab","total_modules":7,"matched_modules":7,"unmatched_modules":[]},{"commit_sha":"27dd5ce067357418f44d2d3bf4f116e27bda3685","total_modules":7,"matched_modules":7,"unmatched_modules":[]},{"commit_sha":"c6ba5a32ab839c96b95fc2dab0cedb38509aa317","total_modules":7,"matched_modules":7,"unmatched_modules":[]},{"commit_sha":"76ff7289cee5cc012f34b2a9a888608f83053f61","total_modules":7,"matched_modules":7,"unmatched_modules":[]}],"warnings":[],"repository":"demo_repo","language":"tr","layers":["arayuz","is_mantigi","veri"],"generator":"Stratum 1.1.0","graphs":{"2601c61006808e4033d0c6a2abf649f9743db429":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.ui"],"edges":[],"layers":{"stratum_demo.data":"veri","stratum_demo.data.db":"veri","stratum_demo.service":"is_mantigi","stratum_demo.ui":"arayuz"}},"cde7ee8508c298e20a99ee00e7012259a15ee721":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"]],"layers":{"stratum_demo.data":"veri","stratum_demo.data.db":"veri","stratum_demo.service":"is_mantigi","stratum_demo.service.a":"is_mantigi","stratum_demo.service.b":"is_mantigi","stratum_demo.ui":"arayuz"}},"0bc9fed88a7b03cffc4e9b5988dc0043ceeca447":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui","stratum_demo.ui.view"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"],["stratum_demo.ui.view","stratum_demo.service.a"]],"layers":{"stratum_demo.data":"veri","stratum_demo.data.db":"veri","stratum_demo.service":"is_mantigi","stratum_demo.service.a":"is_mantigi","stratum_demo.service.b":"is_mantigi","stratum_demo.ui":"arayuz","stratum_demo.ui.view":"arayuz"}},"b540dbefb9dae395322053f84130d501e83988bf":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui","stratum_demo.ui.view"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"],["stratum_demo.ui.view","stratum_demo.data.db"]],"layers":{"stratum_demo.data":"veri","stratum_demo.data.db":"veri","stratum_demo.service":"is_mantigi","stratum_demo.service.a":"is_mantigi","stratum_demo.service.b":"is_mantigi","stratum_demo.ui":"arayuz","stratum_demo.ui.view":"arayuz"}},"63e56bb8544813ae92e56aaa5318cd176b4d2cab":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui","stratum_demo.ui.view"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"],["stratum_demo.ui.view","stratum_demo.data.db"]],"layers":{"stratum_demo.data":"veri","stratum_demo.data.db":"veri","stratum_demo.service":"is_mantigi","stratum_demo.service.a":"is_mantigi","stratum_demo.service.b":"is_mantigi","stratum_demo.ui":"arayuz","stratum_demo.ui.view":"arayuz"}},"27dd5ce067357418f44d2d3bf4f116e27bda3685":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui","stratum_demo.ui.view"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"],["stratum_demo.service.a","stratum_demo.service.b"],["stratum_demo.service.b","stratum_demo.service.a"],["stratum_demo.ui.view","stratum_demo.data.db"]],"layers":{"stratum_demo.data":"veri","stratum_demo.data.db":"veri","stratum_demo.service":"is_mantigi","stratum_demo.service.a":"is_mantigi","stratum_demo.service.b":"is_mantigi","stratum_demo.ui":"arayuz","stratum_demo.ui.view":"arayuz"}},"c6ba5a32ab839c96b95fc2dab0cedb38509aa317":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui","stratum_demo.ui.view"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"],["stratum_demo.service.a","stratum_demo.service.b"],["stratum_demo.service.b","stratum_demo.service.a"],["stratum_demo.ui.view","stratum_demo.service.a"]],"layers":{"stratum_demo.data":"veri","stratum_demo.data.db":"veri","stratum_demo.service":"is_mantigi","stratum_demo.service.a":"is_mantigi","stratum_demo.service.b":"is_mantigi","stratum_demo.ui":"arayuz","stratum_demo.ui.view":"arayuz"}},"76ff7289cee5cc012f34b2a9a888608f83053f61":{"modules":["stratum_demo.data","stratum_demo.data.db","stratum_demo.service","stratum_demo.service.a","stratum_demo.service.b","stratum_demo.ui","stratum_demo.ui.view"],"edges":[["stratum_demo.service.a","stratum_demo.data.db"],["stratum_demo.service.a","stratum_demo.service.b"],["stratum_demo.ui.view","stratum_demo.service.a"]],"layers":{"stratum_demo.data":"veri","stratum_demo.data.db":"veri","stratum_demo.service":"is_mantigi","stratum_demo.service.a":"is_mantigi","stratum_demo.service.b":"is_mantigi","stratum_demo.ui":"arayuz","stratum_demo.ui.view":"arayuz"}}}}</script>
   <script>"use strict";
 
 const data = JSON.parse(document.getElementById("report-data").textContent);
-const commitSelect = document.getElementById("commit-select");
 const svgNamespace = "http://www.w3.org/2000/svg";
-const statusLabels = {
-  new: "Yeni", ongoing: "Devam ediyor", resolved: "Çözüldü",
-  reopened: "Yeniden açıldı", baseline_present: "Başlangıçta mevcut",
+const commitSelect = document.getElementById("commit-select");
+
+const messages = {
+  tr: {
+    eyebrow: "Mimari erozyon raporu",
+    nav_new: "Yeni analiz", nav_offline: "Çevrimdışı rapor", theme_toggle: "Açık veya koyu tema",
+    metric_commits: "İncelenen commit", metric_introduced: "Ortaya çıkan ihlal", metric_resolved: "Çözülen ihlal",
+    metric_active: "Şu an aktif", metric_lifetime: "Ortalama ömür",
+    lifetime_unit: n => `${n} commit`,
+    history_complete: n => `Tam geçmiş · ${n} commit, kök commit'ten itibaren analiz edildi.`,
+    history_partial: n => `Kırpılmış geçmiş · son ${n} commit. İlk commit'te zaten olan ihlaller “başlangıçta mevcut” sayılır.`,
+    erosion_title: "Mimari aşınma eğrisi",
+    erosion_hint: "Her sütun bir commit. Seçmek için tıkla veya ← → tuşlarını kullan.",
+    legend_introduced: "İhlal başladı", legend_resolved: "İhlal çözüldü",
+    lifeline_title: "İhlal yaşam çizgileri",
+    lifeline_hint: "Her satır bir ihlal: başladığı commit'ten çözüldüğü commit'e kadar.",
+    legend_forbidden: "Yasak bağımlılık", legend_cycle: "Döngü", legend_dependency: "Bağımlılık",
+    no_violations: "Bu geçmişte hiç mimari ihlal bulunmadı.",
+    commit_label: "İncelenen commit", previous: "Önceki commit", next: "Sonraki commit",
+    commit_option: (i, sha, message) => `${i}. ${sha} · ${message}`,
+    untitled: "İsimsiz commit",
+    coverage: (a, b) => `Katman kapsamı ${a}/${b}`,
+    active: n => n ? `${n} aktif ihlal` : "Temiz",
+    unmatched: list => `Katmansız modüller: ${list}`,
+    graph_title: "Katmanlara göre bağımlılık grafı",
+    graph_count: (m, e) => `${m} modül · ${e} bağımlılık`,
+    graph_empty: "Bu commit için çizilecek modül yok.",
+    graph_unlayered: "Katmansız",
+    graph_aria: "Katmanlara göre yönlü modül bağımlılıkları",
+    events_title: "Bu commit'teki ihlal olayları",
+    events_count: n => `${n} olay`,
+    events_empty: "Bu commit'te ihlal olayı yok.",
+    reason: "Gerekçe", fix: "Düzeltme önerisi", evidence: "Kaynak kanıtı",
+    started: n => `Başladı: commit ${n}`, resolved_at: n => `Çözüldü: commit ${n}`, still_open: "Hâlâ açık",
+    before_window: "Analiz aralığından önce",
+    warnings_title: "Analiz uyarıları",
+    footer_offline: "Tek dosya · ağ bağlantısı olmadan çalışır.",
+    commits_axis: "commit",
+    active_axis: "aktif ihlal",
+    status: {
+      new: "Yeni", ongoing: "Devam ediyor", resolved: "Çözüldü",
+      reopened: "Yeniden açıldı", baseline_present: "Başlangıçta mevcut",
+    },
+  },
+  en: {
+    eyebrow: "Architecture erosion report",
+    nav_new: "New analysis", nav_offline: "Offline report", theme_toggle: "Light or dark theme",
+    metric_commits: "Commits analyzed", metric_introduced: "Violations introduced", metric_resolved: "Violations resolved",
+    metric_active: "Active now", metric_lifetime: "Average lifetime",
+    lifetime_unit: n => `${n} commit${n === 1 ? "" : "s"}`,
+    history_complete: n => `Complete history · ${n} commits analyzed from the root commit.`,
+    history_partial: n => `Cropped history · last ${n} commits. Violations already present in the first commit count as “present at start”.`,
+    erosion_title: "Architecture erosion curve",
+    erosion_hint: "Each column is a commit. Click one or use the ← → keys.",
+    legend_introduced: "Violation introduced", legend_resolved: "Violation resolved",
+    lifeline_title: "Violation lifelines",
+    lifeline_hint: "One row per violation, from the commit that introduced it to the commit that resolved it.",
+    legend_forbidden: "Forbidden dependency", legend_cycle: "Cycle", legend_dependency: "Dependency",
+    no_violations: "No architecture violations were found in this history.",
+    commit_label: "Selected commit", previous: "Previous commit", next: "Next commit",
+    commit_option: (i, sha, message) => `${i}. ${sha} · ${message}`,
+    untitled: "Untitled commit",
+    coverage: (a, b) => `Layer coverage ${a}/${b}`,
+    active: n => n ? `${n} active violation${n === 1 ? "" : "s"}` : "Clean",
+    unmatched: list => `Modules without a layer: ${list}`,
+    graph_title: "Dependency graph by layer",
+    graph_count: (m, e) => `${m} modules · ${e} dependencies`,
+    graph_empty: "No modules to draw for this commit.",
+    graph_unlayered: "No layer",
+    graph_aria: "Directed module dependencies grouped by layer",
+    events_title: "Violation events in this commit",
+    events_count: n => `${n} event${n === 1 ? "" : "s"}`,
+    events_empty: "No violation events in this commit.",
+    reason: "Reason", fix: "Suggested fix", evidence: "Source evidence",
+    started: n => `Introduced: commit ${n}`, resolved_at: n => `Resolved: commit ${n}`, still_open: "Still open",
+    before_window: "Before the analyzed range",
+    warnings_title: "Analysis warnings",
+    footer_offline: "Single file · works without a network connection.",
+    commits_axis: "commit",
+    active_axis: "active violations",
+    status: {
+      new: "New", ongoing: "Ongoing", resolved: "Resolved",
+      reopened: "Reopened", baseline_present: "Present at start",
+    },
+  },
 };
+
+const storage = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* file:// may block storage */ } },
+};
+let language = [storage.get("stratum-lang"), data.language].find(value => value in messages) ?? "tr";
+const t = key => messages[language][key];
+
+/* ---------- helpers ---------- */
 
 function element(name, text, className) {
   const node = document.createElement(name);
@@ -197,7 +486,7 @@ function element(name, text, className) {
   return node;
 }
 
-function svgElement(name, attributes, text) {
+function svg(name, attributes = {}, text) {
   const node = document.createElementNS(svgNamespace, name);
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
   if (text !== undefined) node.textContent = text;
@@ -222,209 +511,492 @@ function showText(id, text) {
   document.getElementById(id).textContent = text;
 }
 
-function eventCard(event) {
-  const details = element("details", undefined, "event");
-  const summary = element("summary");
-  const status = element("span", statusLabels[event.status], "status");
-  status.classList.add(event.status);
-  const modules = event.modules.join(event.violation_id.includes("|forbidden|") ? " → " : ", ");
-  summary.append(element("strong", event.rule_id), status, element("span", modules, "event-modules"));
-  const body = element("div", undefined, "event-body");
-  const explanation = element("dl");
-  explanation.append(
-    element("dt", "Gerekçe"), element("dd", event.reason),
-    element("dt", "Düzeltme önerisi"), element("dd", event.suggestion),
-    element("dt", "Kaynak kanıtı"),
-  );
-  const evidence = element("ul");
-  for (const item of event.evidence) {
-    const entry = element("li", `${item.file_path}:${item.line_number}`);
-    entry.append(element("pre", item.statement));
-    evidence.append(entry);
-  }
-  const evidenceBody = element("dd");
-  evidenceBody.append(evidence);
-  explanation.append(evidenceBody);
-  body.append(explanation);
-  details.append(summary, body);
-  return details;
-}
+const isForbidden = event => event.violation_id.includes("|forbidden|");
+const kindOf = event => isForbidden(event) ? "forbidden" : "cycle";
+const modulesText = event => event.modules.join(isForbidden(event) ? " → " : ", ");
 
-function graphLayout(modules) {
-  const positions = new Map();
-  const groups = [...groupBy(modules, name => name.split(".").slice(0, 2).join("."))];
-  const columns = Math.min(3, groups.length);
-  const width = columns * 205 + 18;
-  let top = 12;
-  const sections = [];
-  for (let offset = 0; offset < groups.length; offset += columns) {
-    const row = groups.slice(offset, offset + columns);
-    const height = Math.max(...row.map(([, names]) => names.length)) * 57 + 40;
-    row.forEach(([group, names], column) => {
-      const left = 10 + column * 205;
-      sections.push({ group, left, top, height });
-      names.forEach((name, index) => {
-        positions.set(name, { x: left + 96, y: top + 58 + index * 57, group });
-      });
-    });
-    top += height + 12;
-  }
-  return { width, height: top, positions, sections };
-}
+/* ---------- derived data ---------- */
 
-function marker(type) {
-  const node = svgElement("marker", {
-    id: `arrow-${type}`, viewBox: "0 0 10 10", markerWidth: 7, markerHeight: 7,
-    refX: 9, refY: 5, orient: "auto-start-reverse",
-  });
-  node.append(svgElement("path", { d: "M0 0 L10 5 L0 10 Z", class: `marker ${type}` }));
-  return node;
-}
-
-function edgePath(start, end, paired) {
-  const { x, y } = start;
-  if (start === end) {
-    return `M${x + 70} ${y - 9} C${x + 111} ${y - 47}, ${x + 111} ${y + 43}, ${x + 70} ${y + 9}`;
-  }
-  const dx = end.x - x;
-  const dy = end.y - y;
-  const scale = Math.min(74 / Math.abs(dx), 19 / Math.abs(dy));
-  const length = Math.hypot(dx, dy);
-  const bend = paired ? 35 : 0;
-  const cx = (x + end.x) / 2 - dy * bend / length;
-  const crossColumnLift = Math.abs(dx) > 240 ? (Math.min(y, end.y) < 90 ? 80 : -80) : 0;
-  const cy = (y + end.y) / 2 + dx * bend / length + crossColumnLift;
-  return `M${x + dx * scale} ${y + dy * scale} Q${cx} ${cy} ${end.x - dx * scale} ${end.y - dy * scale}`;
-}
-
-function drawGraph(graph, events) {
-  const container = document.getElementById("graph");
-  const { modules, edges } = graph ?? { modules: [], edges: [] };
-  showText("graph-count", `${modules.length} modül · ${edges.length} bağımlılık`);
-  if (!modules.length) {
-    container.replaceChildren(element("p", "Bu commit için çizilecek modül yok.", "empty"));
-    return;
-  }
-
-  const active = events.filter(event => event.status !== "resolved");
-  const forbidden = new Set(active.filter(event => event.violation_id.includes("|forbidden|"))
-    .map(event => JSON.stringify(event.modules)));
-  const cycles = active.filter(event => event.violation_id.includes("|scc|"))
-    .map(event => new Set(event.modules));
-  const edgeKeys = new Set(edges.map(edge => JSON.stringify(edge)));
-  const { width, height, positions, sections } = graphLayout(modules);
-  const svg = svgElement("svg", { width, height, role: "img", "aria-label": "Yönlü modül bağımlılıkları" });
-  const definitions = svgElement("defs", {});
-  definitions.append(...["normal", "cycle", "forbidden"].map(marker));
-  svg.append(definitions);
-
-  for (const section of sections) {
-    svg.append(
-      svgElement("rect", { x: section.left, y: section.top, width: 192, height: section.height, rx: 8, class: "group-bg" }),
-      svgElement("text", { x: section.left + 13, y: section.top + 23, class: "group-label" }, shorten(section.group, 24)),
-    );
-  }
-  for (const [source, target] of edges) {
-    let type = "normal";
-    if (forbidden.has(JSON.stringify([source, target]))) type = "forbidden";
-    else if (cycles.some(group => group.has(source) && group.has(target))) type = "cycle";
-    const paired = edgeKeys.has(JSON.stringify([target, source]));
-    const edge = svgElement("path", {
-      class: `edge ${type}`, d: edgePath(positions.get(source), positions.get(target), paired),
-      "marker-end": `url(#arrow-${type})`,
-    });
-    edge.append(svgElement("title", {}, `${source} → ${target}`));
-    svg.append(edge);
-  }
-  for (const [name, position] of positions) {
-    const { x, y, group } = position;
-    const label = name === group ? name.split(".").at(-1) : name.slice(group.length + 1);
-    const nodeClass = cycles.some(cycle => cycle.has(name)) ? "graph-node cycle" : "graph-node";
-    const node = svgElement("g", { class: nodeClass });
-    node.append(
-      svgElement("title", {}, name),
-      svgElement("rect", { x: x - 69, y: y - 16, width: 138, height: 32, rx: 6 }),
-      svgElement("text", { x, y: y + 4, "text-anchor": "middle" }, shorten(label, 18)),
-    );
-    svg.append(node);
-  }
-  container.replaceChildren(svg);
-}
-
+const commitIndex = new Map(data.commits.map((commit, index) => [commit.sha, index]));
 const eventGroups = groupBy(data.events, event => event.commit_sha);
 const warningGroups = groupBy(data.warnings, warning => warning.commit_sha);
 const coverageByCommit = new Map(data.coverage.map(entry => [entry.commit_sha, entry]));
 
-function drawTimeline(index) {
-  const track = document.getElementById("commit-track");
-  const size = Math.min(9, data.commits.length);
-  document.getElementById("timeline").hidden = !size;
-  if (!size) return;
-
-  const start = Math.max(0, Math.min(index - 4, data.commits.length - size));
-  showText("timeline-range", `${start + 1}–${start + size} / ${data.commits.length} commit`);
-  const buttons = data.commits.slice(start, start + size).map((commit, offset) => {
-    const position = start + offset;
-    const changes = (eventGroups.get(commit.sha) ?? []).filter(event => event.status !== "ongoing");
-    const button = element("button", undefined, "commit-step");
-    button.type = "button";
-    button.dataset.index = position;
-    button.setAttribute("aria-pressed", position === index ? "true" : "false");
-    if (commit.active_count) button.classList.add("has-violations");
-    button.append(element("strong", `Commit ${position + 1}`), element("span", `${commit.active_count} aktif`));
-    if (changes.length) {
-      const summary = changes.map(event => `${event.rule_id} ${statusLabels[event.status].toLocaleLowerCase("tr")}`);
-      button.append(element("small", summary.join(", ")));
+// One lifeline per violation identity: the intervals in which it was active.
+const lifelines = (() => {
+  const byId = new Map();
+  for (const event of data.events) {
+    const index = commitIndex.get(event.commit_sha);
+    let line = byId.get(event.violation_id);
+    if (!line) {
+      line = { id: event.violation_id, event, spans: [] };
+      byId.set(event.violation_id, line);
     }
-    button.addEventListener("click", () => {
-      commitSelect.selectedIndex = position;
-      showCommit();
-      track.querySelector(`[data-index="${position}"]`).focus();
-    });
-    return button;
-  });
-  track.replaceChildren(...buttons);
-  const selected = buttons[index - start];
-  track.scrollLeft = selected.offsetLeft - buttons[0].offsetLeft - (track.clientWidth - selected.offsetWidth) / 2;
+    if (event.status === "resolved") {
+      const open = line.spans.at(-1);
+      if (open && open.end === null) open.end = index;
+    } else if (event.status !== "ongoing") {
+      line.spans.push({ start: index, end: null, baseline: event.status === "baseline_present" });
+    }
+    line.event = event;
+  }
+  return [...byId.values()].filter(line => line.spans.length).sort((a, b) => a.spans[0].start - b.spans[0].start || a.id.localeCompare(b.id));
+})();
+const lifelineById = new Map(lifelines.map(line => [line.id, line]));
+
+
+/* ---------- static text, language and theme ---------- */
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+  for (const node of document.querySelectorAll("[data-i18n]")) {
+    const value = t(node.dataset.i18n);
+    if (typeof value === "string") node.textContent = value;
+  }
+  for (const node of document.querySelectorAll("[data-i18n-label]")) {
+    node.setAttribute("aria-label", t(node.dataset.i18nLabel));
+    node.title = t(node.dataset.i18nLabel);
+  }
+  for (const button of document.querySelectorAll("[data-lang]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.lang === language));
+  }
+  document.title = `${data.repository || "Stratum"} · ${t("eyebrow")}`;
 }
 
-function showCommit() {
-  const commit = data.commits[commitSelect.selectedIndex];
+for (const button of document.querySelectorAll("[data-lang]")) {
+  button.addEventListener("click", () => {
+    language = button.dataset.lang;
+    storage.set("stratum-lang", language);
+    render();
+  });
+}
+
+const savedTheme = storage.get("stratum-theme");
+if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
+document.getElementById("theme-toggle").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  storage.set("stratum-theme", document.documentElement.dataset.theme);
+});
+
+/* ---------- overview ---------- */
+
+function drawOverview() {
+  const count = data.commits.length;
+  showText("repository", data.repository || "Git");
+  showText("history-note", count ? t(data.history_complete ? "history_complete" : "history_partial")(count) : "");
+  showText("metric-commits", count);
+  const spans = lifelines.flatMap(line => line.spans);
+  showText("metric-introduced", spans.filter(span => !span.baseline).length);
+  showText("metric-resolved", spans.filter(span => span.end !== null).length);
+  const active = data.commits.at(-1)?.active_count ?? 0;
+  const activeNode = document.getElementById("metric-active");
+  activeNode.textContent = active;
+  activeNode.className = active ? "bad" : "good";
+  const closed = spans.filter(span => span.end !== null && !span.baseline);
+  showText("metric-lifetime", closed.length
+    ? t("lifetime_unit")(Math.round(closed.reduce((sum, span) => sum + span.end - span.start, 0) / closed.length * 10) / 10)
+    : "–");
+  showText("generator", data.generator || "Stratum");
+}
+
+/* ---------- erosion curve ---------- */
+
+const chart = { width: 1000, gutter: 200, top: 18, height: 170 };
+
+function columnX(index) {
+  const step = (chart.width - chart.gutter - 16) / Math.max(1, data.commits.length);
+  return { x: chart.gutter + index * step, step };
+}
+
+function drawErosion(selected) {
+  const container = document.getElementById("commit-track");
+  if (!data.commits.length) {
+    container.replaceChildren(element("p", t("events_empty"), "empty"));
+    return;
+  }
+  const max = Math.max(1, ...data.commits.map(commit => commit.active_count));
+  const bottom = chart.top + chart.height;
+  const yFor = value => bottom - (value / max) * (chart.height - 10);
+  const root = svg("svg", { viewBox: `0 0 ${chart.width} ${bottom + 34}`, role: "img", "aria-label": t("erosion_title") });
+
+  for (const value of [...new Set([0, Math.ceil(max / 2), max])]) {
+    root.append(
+      svg("line", { x1: chart.gutter, x2: chart.width - 16, y1: yFor(value), y2: yFor(value), class: value ? "grid-line" : "axis" }),
+      svg("text", { x: chart.gutter - 10, y: yFor(value) + 4, "text-anchor": "end", class: "axis-label" }, value),
+    );
+  }
+
+  let path = "";
+  data.commits.forEach((commit, index) => {
+    const { x, step } = columnX(index);
+    const y = yFor(commit.active_count);
+    path += `${index ? "L" : "M"}${x} ${y} L${x + step} ${y} `;
+  });
+  const { x: endX, step: endStep } = columnX(data.commits.length - 1);
+  root.append(
+    svg("path", { d: `${path}L${endX + endStep} ${bottom} L${chart.gutter} ${bottom} Z`, class: "area" }),
+    svg("path", { d: path, class: "area-line" }),
+  );
+
+  const labelEvery = Math.ceil(data.commits.length / 20);
+  data.commits.forEach((commit, index) => {
+    const { x, step } = columnX(index);
+    const column = svg("rect", {
+      x, y: chart.top - 8, width: step, height: chart.height + 8,
+      class: index === selected ? "column selected" : "column",
+    });
+    column.append(svg("title", {}, `${index + 1}. ${commit.sha.slice(0, 7)} · ${commit.message.split("\n")[0]} · ${t("active")(commit.active_count)}`));
+    column.addEventListener("click", () => selectCommit(index));
+    root.append(column);
+    const last = data.commits.length - 1;
+    if ((index % labelEvery === 0 && last - index >= labelEvery / 2) || index === last) {
+      root.append(svg("text", { x: x + step / 2, y: bottom + 18, "text-anchor": "middle", class: "axis-label" }, index + 1));
+    }
+    const events = eventGroups.get(commit.sha) ?? [];
+    const introduced = events.filter(event => event.status === "new" || event.status === "reopened").length;
+    const resolved = events.filter(event => event.status === "resolved").length;
+    const y = yFor(commit.active_count);
+    if (introduced) root.append(svg("circle", { cx: x + step / 2, cy: y - 9, r: 4 + Math.min(introduced, 4), class: "marker-new" }));
+    if (resolved) root.append(svg("circle", { cx: x + step / 2, cy: bottom - 8, r: 4 + Math.min(resolved, 4), class: "marker-resolved" }));
+  });
+  const { x, step } = columnX(selected);
+  root.append(
+    svg("line", { x1: x + step / 2, x2: x + step / 2, y1: chart.top - 8, y2: bottom, class: "selected-line" }),
+    svg("text", { x: 4, y: chart.top + 6, class: "axis-label" }, t("active_axis")),
+    svg("text", { x: 4, y: bottom + 18, class: "axis-label" }, t("commits_axis")),
+  );
+  container.replaceChildren(root);
+}
+
+/* ---------- lifelines ---------- */
+
+function drawLifelines(selected) {
+  const container = document.getElementById("lifelines");
+  if (!lifelines.length) {
+    container.replaceChildren(element("p", t("no_violations"), "empty"));
+    return;
+  }
+  const rowHeight = 34;
+  const height = lifelines.length * rowHeight + 30;
+  const root = svg("svg", { viewBox: `0 0 ${chart.width} ${height}`, role: "img", "aria-label": t("lifeline_title") });
+  const { x: selectedX, step } = columnX(selected);
+  root.append(svg("rect", { x: selectedX, y: 0, width: step, height, class: "column selected" }));
+
+  lifelines.forEach((line, row) => {
+    const y = row * rowHeight + 6;
+    const kind = kindOf(line.event);
+    root.append(
+      svg("rect", { x: chart.gutter, y, width: chart.width - chart.gutter - 16, height: rowHeight - 8, rx: 6, class: "lane-bg" }),
+      svg("text", { x: 0, y: y + 12, class: "lane-label" }, shorten(line.event.rule_id, 28)),
+      svg("text", { x: 0, y: y + 25, class: "lane-sub" }, shorten(line.event.modules.map(m => m.split(".").slice(-2).join(".")).join(isForbidden(line.event) ? " → " : ", "), 32)),
+    );
+    for (const span of line.spans) {
+      const start = columnX(span.start).x;
+      const end = span.end === null ? chart.width - 16 : columnX(span.end).x;
+      const bar = svg("rect", {
+        x: start + 2, y: y + 5, width: Math.max(6, end - start - 4), height: rowHeight - 18, rx: 5,
+        class: `bar ${kind}${span.end === null ? " open" : ""}`,
+      });
+      const ended = span.end === null ? t("still_open") : t("resolved_at")(span.end + 1);
+      bar.append(svg("title", {}, `${line.event.rule_id} · ${modulesText(line.event)}\n${span.baseline ? t("before_window") : t("started")(span.start + 1)} · ${ended}`));
+      bar.addEventListener("click", () => selectCommit(span.start, line.id));
+      root.append(bar);
+      if (span.end !== null) root.append(svg("circle", { cx: end, cy: y + 13, r: 4, class: "bar-cap" }));
+    }
+  });
+  container.replaceChildren(root);
+}
+
+/* ---------- layered dependency graph ---------- */
+
+const node = { width: 150, height: 30, gapX: 14, gapY: 14, label: 130, pad: 14 };
+
+// Layer membership comes from the analysis (Python fnmatch), so the graph uses the engine's own matching.
+function graphLayout(modules, layerOf) {
+  const bands = new Map((data.layers ?? []).map(name => [name, []]));
+  const unlayered = [];
+  for (const module of modules) {
+    const band = bands.get(layerOf[module]);
+    (band ?? unlayered).push(module);
+  }
+  const rows = [...bands].filter(([, items]) => items.length);
+  if (unlayered.length) rows.push([t("graph_unlayered"), unlayered]);
+
+  const perRow = Math.max(3, Math.min(6, Math.ceil(Math.sqrt(modules.length * 1.6))));
+  const width = node.label + perRow * (node.width + node.gapX) + node.pad;
+  const positions = new Map();
+  const sections = [];
+  let top = node.pad;
+  for (const [name, items] of rows) {
+    const lines = Math.ceil(items.length / perRow);
+    const height = lines * (node.height + node.gapY) + node.gapY;
+    sections.push({ name, top, height, count: items.length });
+    items.forEach((module, index) => {
+      const x = node.label + (index % perRow) * (node.width + node.gapX) + node.width / 2;
+      const y = top + node.gapY + Math.floor(index / perRow) * (node.height + node.gapY) + node.height / 2;
+      positions.set(module, { x, y });
+    });
+    top += height + 8;
+  }
+  return { width, height: top + node.pad - 8, positions, sections };
+}
+
+function arrowMarker(type) {
+  const marker = svg("marker", {
+    id: `arrow-${type}`, viewBox: "0 0 10 10", markerWidth: 7, markerHeight: 7, refX: 9, refY: 5, orient: "auto-start-reverse",
+  });
+  marker.append(svg("path", { d: "M0 0 L10 5 L0 10 Z", class: `marker ${type}` }));
+  return marker;
+}
+
+function edgePath(start, end, paired) {
+  if (start === end) {
+    const { x, y } = start;
+    return `M${x + node.width / 2 - 10} ${y - node.height / 2} c 26 -30, 40 10, 10 ${node.height / 2 + 2}`;
+  }
+  const halfW = node.width / 2;
+  const halfH = node.height / 2;
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  if (Math.abs(dy) < 4) {
+    const direction = Math.sign(dx) || 1;
+    const lift = paired ? -26 : -18 - Math.min(60, Math.abs(dx) / 8);
+    const x1 = start.x + direction * halfW * 0.6, x2 = end.x - direction * halfW * 0.6;
+    const yBase = start.y - halfH;
+    return `M${x1} ${yBase} C${x1} ${yBase + lift}, ${x2} ${yBase + lift}, ${x2} ${yBase}`;
+  }
+  const down = dy > 0;
+  const offset = paired ? (down ? 14 : -14) : 0;
+  const x1 = start.x + offset, y1 = start.y + (down ? halfH : -halfH);
+  const x2 = end.x + offset, y2 = end.y + (down ? -halfH : halfH);
+  const bend = Math.max(24, Math.abs(y2 - y1) / 2);
+  if (Math.abs(dx) < 4 && Math.abs(dy) > node.height * 2.5) {
+    // Skips a band: swing through the gap between columns instead of crossing the nodes in between.
+    const swing = ((node.width + node.gapX) / 2) / 0.75;
+    return `M${x1} ${y1} C${x1 + swing} ${y1 + (down ? bend : -bend)}, ${x2 + swing} ${y2 - (down ? bend : -bend)}, ${x2} ${y2}`;
+  }
+  return `M${x1} ${y1} C${x1} ${y1 + (down ? bend : -bend)}, ${x2} ${y2 - (down ? bend : -bend)}, ${x2} ${y2}`;
+}
+
+let graphState = null;
+
+function drawGraph(graph, events) {
+  const container = document.getElementById("graph");
+  const { modules, edges } = graph ?? { modules: [], edges: [] };
+  showText("graph-count", t("graph_count")(modules.length, edges.length));
+  container.classList.remove("focusing");
+  if (!modules.length) {
+    container.replaceChildren(element("p", t("graph_empty"), "empty"));
+    graphState = null;
+    return;
+  }
+
+  const active = events.filter(event => event.status !== "resolved");
+  const forbidden = new Set(active.filter(isForbidden).map(event => JSON.stringify(event.modules)));
+  const cycles = active.filter(event => !isForbidden(event)).map(event => new Set(event.modules));
+  const forbiddenModules = new Set(active.filter(isForbidden).flatMap(event => event.modules));
+  const edgeKeys = new Set(edges.map(edge => JSON.stringify(edge)));
+  const { width, height, positions, sections } = graphLayout(modules, graph.layers ?? {});
+  const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": t("graph_aria") });
+  root.style.maxWidth = `${width * 1.15}px`;
+  const definitions = svg("defs");
+  definitions.append(...["normal", "cycle", "forbidden"].map(arrowMarker));
+  root.append(definitions);
+
+  for (const section of sections) {
+    root.append(
+      svg("rect", { x: 6, y: section.top, width: width - 12, height: section.height, rx: 10, class: "band" }),
+      svg("text", { x: 18, y: section.top + 22, class: "band-label" }, shorten(section.name, 14)),
+      svg("text", { x: 18, y: section.top + 38, class: "band-count" }, section.count),
+    );
+  }
+
+  const edgeNodes = [];
+  const ordered = [...edges].sort(([a, b], [c, d]) => {
+    const rank = ([source, target]) => forbidden.has(JSON.stringify([source, target])) ? 2
+      : cycles.some(group => group.has(source) && group.has(target)) ? 1 : 0;
+    return rank([a, b]) - rank([c, d]);
+  });
+  for (const [source, target] of ordered) {
+    let type = "normal";
+    if (forbidden.has(JSON.stringify([source, target]))) type = "forbidden";
+    else if (cycles.some(group => group.has(source) && group.has(target))) type = "cycle";
+    const paired = edgeKeys.has(JSON.stringify([target, source]));
+    const path = svg("path", {
+      class: `edge ${type}`, d: edgePath(positions.get(source), positions.get(target), paired),
+      "marker-end": `url(#arrow-${type})`,
+    });
+    path.append(svg("title", {}, `${source} → ${target}`));
+    path.dataset.source = source;
+    path.dataset.target = target;
+    edgeNodes.push(path);
+    root.append(path);
+  }
+
+  const nodeElements = new Map();
+  for (const [name, { x, y }] of positions) {
+    let className = "graph-node";
+    if (cycles.some(cycle => cycle.has(name))) className += " cycle";
+    if (forbiddenModules.has(name)) className += " forbidden";
+    const group = svg("g", { class: className, tabindex: 0 });
+    const parts = name.split(".");
+    group.append(
+      svg("title", {}, name),
+      svg("rect", { x: x - node.width / 2, y: y - node.height / 2, width: node.width, height: node.height, rx: 8 }),
+      svg("text", { x, y: y + 4, "text-anchor": "middle" }, shorten(parts.slice(-2).join("."), 20)),
+    );
+    group.addEventListener("mouseenter", () => focusGraph([name], true));
+    group.addEventListener("focus", () => focusGraph([name], true));
+    group.addEventListener("mouseleave", () => focusGraph(null));
+    group.addEventListener("blur", () => focusGraph(null));
+    nodeElements.set(name, group);
+    root.append(group);
+  }
+  container.replaceChildren(root);
+  graphState = { container, edgeNodes, nodeElements };
+}
+
+// Highlight a module set: its incident edges (neighborhood) or only the edges among the set (violation).
+function focusGraph(modules, neighborhood = false) {
+  if (!graphState) return;
+  const { container, edgeNodes, nodeElements } = graphState;
+  container.classList.toggle("focusing", Boolean(modules));
+  for (const item of [...edgeNodes, ...nodeElements.values()]) item.classList.remove("focus");
+  if (!modules) return;
+  const set = new Set(modules);
+  for (const edge of edgeNodes) {
+    const { source, target } = edge.dataset;
+    const match = neighborhood ? set.has(source) || set.has(target) : set.has(source) && set.has(target);
+    if (match) {
+      edge.classList.add("focus");
+      nodeElements.get(source)?.classList.add("focus");
+      nodeElements.get(target)?.classList.add("focus");
+    }
+  }
+  for (const module of set) nodeElements.get(module)?.classList.add("focus");
+}
+
+/* ---------- events ---------- */
+
+function lifeText(event) {
+  const line = lifelineById.get(event.violation_id);
+  const index = commitIndex.get(event.commit_sha);
+  const span = line?.spans.findLast(item => item.start <= index) ?? line?.spans[0];
+  if (!span) return "";
+  const start = span.baseline ? t("before_window") : t("started")(span.start + 1);
+  return `${start} · ${span.end === null ? t("still_open") : t("resolved_at")(span.end + 1)}`;
+}
+
+function eventCard(event) {
+  const details = element("details", undefined, `event kind-${kindOf(event)}`);
+  details.dataset.violation = event.violation_id;
+  const summary = element("summary");
+  const title = element("span", undefined, "event-title");
+  title.append(element("strong", event.rule_id), element("span", t("status")[event.status], `status ${event.status}`));
+  summary.append(title, element("span", modulesText(event), "event-modules"), element("span", lifeText(event), "event-life"));
+
+  const body = element("div", undefined, "event-body");
+  const section = (heading, content) => {
+    const wrapper = element("div");
+    wrapper.append(element("h3", heading), content);
+    return wrapper;
+  };
+  const evidence = element("ul", undefined, "evidence");
+  for (const item of event.evidence) {
+    const entry = element("li");
+    entry.append(element("span", `${item.file_path}:${item.line_number}`, "location mono"), element("pre", item.statement));
+    evidence.append(entry);
+  }
+  body.append(
+    section(t("reason"), element("p", event.reason)),
+    section(t("fix"), element("p", event.suggestion)),
+    section(t("evidence"), evidence),
+  );
+  details.append(summary, body);
+  const focus = () => focusGraph(event.modules);
+  summary.addEventListener("mouseenter", focus);
+  summary.addEventListener("mouseleave", () => focusGraph(null));
+  return details;
+}
+
+/* ---------- commit selection ---------- */
+
+let selectedIndex = data.commits.reduce(
+  (best, commit, index) => best < 0 || commit.active_count >= data.commits[best].active_count ? index : best, -1,
+);
+let focusedViolation = null;
+
+function fillSelect() {
+  commitSelect.replaceChildren(...data.commits.map((commit, index) => element(
+    "option", t("commit_option")(index + 1, commit.sha.slice(0, 7), shorten(commit.message.split("\n")[0] || t("untitled"), 70)),
+  )));
+  commitSelect.disabled = !data.commits.length;
+}
+
+function selectCommit(index, violation = null) {
+  if (!data.commits.length) return;
+  selectedIndex = Math.max(0, Math.min(data.commits.length - 1, index));
+  focusedViolation = violation;
+  drawSelection();
+}
+
+function drawSelection() {
+  const commit = data.commits[selectedIndex];
+  commitSelect.selectedIndex = selectedIndex;
+  document.getElementById("previous-commit").disabled = !commit || selectedIndex === 0;
+  document.getElementById("next-commit").disabled = !commit || selectedIndex === data.commits.length - 1;
   const coverage = coverageByCommit.get(commit?.sha);
   const events = eventGroups.get(commit?.sha) ?? [];
   const warnings = warningGroups.get(commit?.sha) ?? [];
-  showText("commit-time", commit ? commit.committed_at.replace("T", " ") : "İncelenecek commit yok.");
-  showText("commit-coverage", coverage ? `Katman kapsamı ${coverage.matched_modules}/${coverage.total_modules}` : "");
-  showText("commit-active", commit ? `Aktif ihlal ${commit.active_count}` : "");
+
+  showText("commit-sha", commit ? commit.sha.slice(0, 12) : "");
+  showText("commit-time", commit ? commit.committed_at.replace("T", " ").slice(0, 16) : t("events_empty"));
+  showText("commit-coverage", coverage ? t("coverage")(coverage.matched_modules, coverage.total_modules) : "");
+  const activeChip = document.getElementById("commit-active");
+  activeChip.textContent = commit ? t("active")(commit.active_count) : "";
+  activeChip.className = commit?.active_count ? "chip alert" : "chip ok";
   const unmatched = coverage?.unmatched_modules ?? [];
   document.getElementById("commit-unmatched").hidden = !unmatched.length;
-  showText("commit-unmatched", `Katmansız modüller: ${unmatched.join(", ")}`);
-  showText("event-count", `${events.length} olay`);
+  showText("commit-unmatched", t("unmatched")(unmatched.join(", ")));
+
+  showText("event-count", t("events_count")(events.length));
   const cards = events.map(eventCard);
-  const newest = events.findIndex(event => event.status === "new" || event.status === "reopened");
-  if (newest >= 0) cards[newest].open = true;
-  document.getElementById("events").replaceChildren(...(cards.length
-    ? cards : [element("p", "Bu commit’te ihlal olayı yok.", "empty")]));
+  document.getElementById("events").replaceChildren(...(cards.length ? cards : [element("p", t("events_empty"), "empty")]));
   document.getElementById("warning-panel").hidden = !warnings.length;
   document.getElementById("warnings").replaceChildren(...warnings.map(warning => element("li", warning.message)));
+
   drawGraph(commit ? data.graphs[commit.sha] : undefined, events);
-  drawTimeline(commitSelect.selectedIndex);
+  drawErosion(selectedIndex);
+  drawLifelines(selectedIndex);
+
+  const target = cards.find(card => card.dataset.violation === focusedViolation)
+    ?? cards.find(card => card.classList.contains("kind-forbidden") || card.classList.contains("kind-cycle"));
+  const opening = cards.find(card => card.dataset.violation === focusedViolation)
+    ?? cards.find(card => card.querySelector(".status.new, .status.reopened"));
+  if (opening) opening.open = true;
+  else if (target && focusedViolation) target.open = true;
 }
 
-showText("repository", `${data.repository || "Git deposu"} · ${data.history_complete ? "Tam geçmiş" : "Eksik geçmiş"}`);
-showText("metric-commits", data.commits.length);
-showText("metric-events", data.events.length);
-showText("metric-active", data.commits.at(-1)?.active_count ?? 0);
-for (const [index, commit] of data.commits.entries()) {
-  const message = commit.message.split("\n")[0] || "İsimsiz commit";
-  commitSelect.append(element("option", `${index + 1}. ${commit.sha.slice(0, 7)} · ${shorten(message, 64)}`));
+function render() {
+  applyLanguage();
+  drawOverview();
+  fillSelect();
+  drawSelection();
 }
-commitSelect.disabled = !data.commits.length;
-commitSelect.selectedIndex = data.commits.reduce(
-  (best, commit, index) => best < 0 || commit.active_count >= data.commits[best].active_count ? index : best, -1,
-);
-commitSelect.addEventListener("change", showCommit);
-showCommit();
+
+commitSelect.addEventListener("change", () => selectCommit(commitSelect.selectedIndex));
+document.getElementById("previous-commit").addEventListener("click", () => selectCommit(selectedIndex - 1));
+document.getElementById("next-commit").addEventListener("click", () => selectCommit(selectedIndex + 1));
+document.addEventListener("keydown", event => {
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
+  if (event.key === "ArrowLeft") selectCommit(selectedIndex - 1);
+  if (event.key === "ArrowRight") selectCommit(selectedIndex + 1);
+});
+
+render();
 </script>
 </body>
 </html>

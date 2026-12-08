@@ -47,3 +47,19 @@ def test_local_form_runs_an_analysis_with_edited_rules(git_repo, tmp_path):
         finally:
             server.shutdown()
             thread.join(timeout=5)
+
+
+def test_local_form_speaks_english_with_an_english_starter(tmp_path):
+    with LocalAnalysisServer(0, tmp_path, _analyze_local, "en") as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            with closing(HTTPConnection("127.0.0.1", server.server_port, timeout=5)) as client:
+                client.request("GET", "/")
+                page = client.getresponse().read().decode("utf-8")
+            assert '<html lang="en">' in page
+            assert "Analyze a Git repository" in page
+            assert "package_roots:" in page and "paket_kokleri" not in page
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)

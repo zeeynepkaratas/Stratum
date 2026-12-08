@@ -53,7 +53,12 @@ def test_html_payload_matches_json_and_cannot_turn_evidence_into_markup(commit):
     payload = json.loads(parser.blocks["report-data"])
 
     assert payload.pop("repository") == sentinel
-    assert payload.pop("graphs")[commit.sha] == {"modules": ["pkg.data", "pkg.ui"], "edges": [["pkg.ui", "pkg.data"]]}
+    assert payload.pop("language") == "tr"
+    assert payload.pop("layers") == []
+    assert payload.pop("generator").startswith("Stratum")
+    assert payload.pop("graphs")[commit.sha] == {
+        "modules": ["pkg.data", "pkg.ui"], "edges": [["pkg.ui", "pkg.data"]], "layers": {},
+    }
     assert payload == json.loads(JsonReporter().render(report))
     assert "<" not in parser.blocks["report-data"]
     assert not any("data-sentinel" in attrs for _, attrs in parser.tags)
@@ -63,6 +68,21 @@ def test_html_payload_matches_json_and_cannot_turn_evidence_into_markup(commit):
         digest = b64encode(sha256(parser.blocks[block].encode()).digest()).decode()
         assert f"{block}-src 'sha256-{digest}'" in parser.policy
     assert "default-src 'none'" in parser.policy
+
+
+def test_graph_layers_are_matched_in_python_even_for_unusual_patterns(commit):
+    graph = GraphBuilder().build(("pkg.ui", "pkg.data", "pkg.misc"), ())
+    report = ReportModel(
+        True,
+        (CommitReport(commit, LayerCoverage(3, 2, ("pkg.misc",)), (), (), graph),),
+        (("ui", ("pkg.ui",)), ("data", ("pkg.data", "pkg.data.*")), ("odd", ("[",))),
+    )
+
+    payload = json.loads(_ReportParser(HtmlReporter("repo").render(report)).blocks["report-data"])
+
+    # The browser only reads these results; it never compiles the YAML globs itself.
+    assert payload["layers"] == ["ui", "data", "odd"]
+    assert payload["graphs"][commit.sha]["layers"] == {"pkg.ui": "ui", "pkg.data": "data"}
 
 
 def test_empty_html_report_has_no_graph_snapshots():

@@ -6,8 +6,9 @@ skinparam componentStyle rectangle
 top to bottom direction
 
 package "Interface" {
-  [CLI / Composition Root] as CLI
-  [ConsoleReporter / JsonReporter / HtmlReporter] as REPORTERS
+  [CLI / Composition Root\nanalyze / check / init / serve] as CLI
+  [ConsoleReporter / JsonReporter / HtmlReporter\nMarkdownReporter / SarifReporter] as REPORTERS
+  [LocalAnalysisServer] as WEB
 }
 
 package "Application" {
@@ -15,6 +16,7 @@ package "Application" {
   interface "CommitSource / ImportExtractor / RuleSource / ParseCache" as PORTS
   interface "Reporter" as REPORTER_PORT
   [ReportModel] as MODEL
+  [RuleScaffolder] as SCAFFOLD
 }
 
 package "Domain" {
@@ -39,6 +41,10 @@ REPORTERS --> MODEL : reads
 
 CLI ..> INFRA : creates
 CLI ..> REPORTERS : creates
+CLI --> SCAFFOLD : uses [init]
+SCAFFOLD --> PORTS : reads HEAD via CommitSource
+CLI ..> WEB : starts [serve]
+WEB --> REPORTERS : renders HTML
 
 @enduml
 

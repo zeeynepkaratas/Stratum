@@ -119,3 +119,20 @@ Bu belgedeki davranislar v1.0.2 koduyla uyumludur.
 Sinirlarin dogrulandigi testler ADR'lerin
 Dogrulama bolumlerinde ve
 [izlenebilirlik matrisinde](traceability.md) listelenir.
+
+## 11. v1.1 Eklemelerinin Sinirlari
+
+- `stratum init` yalnizca `HEAD` commit'indeki dosya yollarina bakar.
+  Katman sirasini paket adlarindan tahmin eder
+  (domain, services, adapters, entrypoints gibi).
+  Adlari taninmayan katmanlar icin kural onermez.
+  Onerilen kurallar katidir; kullanmadan once gozden gecirilmelidir.
+- SARIF ciktisi yalnizca son commit'teki aktif ihlalleri icerir.
+  Pull request'te satir uyarisi gorunmesi icin depoda
+  GitHub code scanning kullanilabilir olmalidir.
+- HTML raporundaki dil dugmesi yalnizca arayuz metinlerini degistirir.
+  Kural kimlikleri, gerekce ve duzeltme metinleri
+  YAML dosyasinda yazildigi dilde kalir.
+- Bolum 10'daki dogrulama ifadesi v1.0.2 teslimi icindir.
+  v1.1 davranislari ADR-12, ADR-13 ve ADR-14'te
+  ve ilgili testlerde belgelenir.

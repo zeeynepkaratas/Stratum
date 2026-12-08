@@ -13,6 +13,8 @@ rectangle "Stratum" {
   usecase "U3: Rapor ve kaynak kanitini incele" as UC3
   usecase "U4: Cozulme ve yeniden acilmayi izle" as UC4
   usecase "U5: Commit'i denetle [check]" as UC5
+  usecase "U6: Baslangic kurallarini uret [init]" as UC6
+  usecase "U7: Pull request'te sonucu goster\n[SARIF + job summary]" as UC7
 }
 
 Dev -- UC1
@@ -21,7 +23,11 @@ Dev -- UC3
 Dev -- UC4
 Dev -- UC5
 
+Dev -- UC6
 CI -- UC5
+CI -- UC7
+UC6 ..> UC1 : <<extend>>
+UC7 ..> UC5 : <<include>>
 UC4 ..> UC2 : <<extend>>
 
 @enduml
