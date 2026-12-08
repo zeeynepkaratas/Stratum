@@ -34,6 +34,25 @@ h2 { font-size: 1.06rem; letter-spacing: -.012em; }
 select { max-width: 100%; min-width: 0; font: inherit; color: inherit; background: #f6f8fb; padding: 7px 9px; border: 1px solid #a9b8ca; border-radius: 6px; }
 select:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .commit-meta { display: flex; gap: 9px 24px; flex-wrap: wrap; color: var(--muted); font-size: .85rem; }
+.timeline-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin: 4px 0 7px; }
+.commit-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(112px, 1fr); gap: 7px; overflow-x: auto; padding: 3px 3px 7px; }
+.commit-step { font: inherit; color: inherit; background: #f6f8fb; border: 1px solid var(--border); border-top: 3px solid #90a5bd; border-radius: 6px; padding: 6px 8px; text-align: left; cursor: pointer; }
+.commit-step strong, .commit-step span, .commit-step small { display: block; }
+.commit-step strong { font-size: .87rem; }
+.commit-step span, .commit-step small { color: var(--muted); font-size: .74rem; }
+.commit-step small { min-height: 1.1em; }
+.commit-step.has-violations { border-top-color: var(--forbidden); }
+.commit-step[aria-pressed="true"] { border-color: var(--accent); background: #e3eefb; }
+.commit-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.setup { max-width: 900px; }
+.setup-form { display: grid; gap: 14px; padding: 22px; margin-top: 22px; }
+.setup-form label { display: grid; gap: 5px; font-weight: 650; }
+.setup-form input, .setup-form textarea { display: block; width: 100%; border: 1px solid #a9b8ca; padding: 9px 11px; border-radius: 6px; color: inherit; font: inherit; background: #f6f8fb; }
+.setup-form textarea { font-family: ui-monospace, monospace; font-weight: 400; font-size: .86rem; resize: vertical; }
+.setup-form button { width: fit-content; padding: 8px 14px; color: #fff; font: inherit; font-weight: 650; background: var(--accent); border: 1px solid var(--accent); border-radius: 6px; cursor: pointer; }
+.setup-form button.secondary { background: white; color: var(--accent); }
+.setup-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.form-error { margin-top: 14px; border-left: 4px solid var(--forbidden); padding: 9px 12px; color: #86172b; background: #fce5e9; overflow-wrap: anywhere; }
 .muted { color: var(--muted); font-size: .85rem; }
 .analysis-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .panel-head { padding: 16px 18px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }

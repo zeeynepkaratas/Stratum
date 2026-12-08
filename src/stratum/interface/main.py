@@ -15,6 +15,7 @@ from stratum.infrastructure.ast_import_extractor import AstImportExtractor
 from stratum.infrastructure.disk_parse_cache import DiskParseCache
 from stratum.infrastructure.git_commit_source import GitCommitSource
 from stratum.infrastructure.yaml_rule_source import YamlRuleSource
+from stratum.interface.local_web import serve
 from stratum.interface.reporters.console_reporter import ConsoleReporter
 from stratum.interface.reporters.html_reporter import HtmlReporter
 from stratum.interface.reporters.json_reporter import JsonReporter
@@ -26,9 +27,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     options = _parser().parse_args(argv)
     try:
+        if options.command == "serve":
+            serve(options.port, _analyze_local)
+            return 0
         with closing(GitCommitSource(options.repo, getattr(options, "rev", "HEAD"))) as source:
             cache = None if options.no_cache else DiskParseCache(source.git_directory / "stratum-cache")
-            service = AnalysisService(source, AstImportExtractor(), YamlRuleSource(), cache)
+            service = _service(source, cache)
             if options.command == "check":
                 report = service.analyze(options.rules, max_commits=1)
                 _write_output(ConsoleReporter().render(report), None)
@@ -56,6 +60,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
 
 
+def _service(source: GitCommitSource, cache: DiskParseCache | None = None) -> AnalysisService:
+    return AnalysisService(source, AstImportExtractor(), YamlRuleSource(), cache)
+
+
+def _analyze_local(repo: Path, rules: Path, limit: int) -> ReportModel:
+    with closing(GitCommitSource(repo)) as source:
+        return _service(source).analyze(rules, max_commits=limit, include_graph=True)
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="stratum", description="Stratum - Mimari Erozyon Analiz Araci")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -76,6 +89,8 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="katmansız modüller varken de denetimi geçerli say (modül hiç yoksa yine hata verir)",
     )
+    web = commands.add_parser("serve", help="yerel tarayıcıda depo ve kural seç")
+    web.add_argument("--port", type=int, metavar="PORT", default=0)
     return parser
 
 

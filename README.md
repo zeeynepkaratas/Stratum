@@ -66,6 +66,8 @@ stratum --help
 
 ### Bir Git deposunu analiz etme
 
+Yerel analiz ekranını `stratum serve` ile başlat ve terminalde yazan bağlantıyı aç. Ekranda depo yolunu ve commit sınırını girip YAML kurallarını düzenleyebilirsin. Örnek depo hazırsa **Demoyu aç** seçeneğini kullan. Rapor en çok aktif ihlalin göründüğü commit’te açılır ve zaman çizelgesinden diğer commit’lere geçilir. Arayüz `127.0.0.1` adresinde çalışır ve formdaki YAML’ı geçici dosyada kullanır.
+
 ```powershell
 stratum analyze --repo DEPO_YOLU --rules KURALLAR.yaml
 stratum analyze --repo DEPO_YOLU --rules KURALLAR.yaml --format json --output rapor.json

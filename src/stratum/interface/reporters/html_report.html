@@ -11,7 +11,7 @@
   <header class="topbar">
     <div class="shell topbar-content">
       <span class="brand">Stratum</span>
-      <span class="topbar-label">Çevrimdışı rapor</span>
+      $navigation
     </div>
   </header>
   <main class="shell">
@@ -32,6 +32,10 @@
         <label id="commit-label" for="commit-select">İncelenen commit</label>
         <select id="commit-select"></select>
       </div>
+      <section id="timeline" aria-labelledby="timeline-title" hidden>
+        <div class="timeline-head"><h2 id="timeline-title">Commit zaman çizelgesi</h2><span id="timeline-range" class="muted"></span></div>
+        <div id="commit-track" class="commit-track"></div>
+      </section>
       <div class="commit-meta" aria-live="polite">
         <span id="commit-time"></span>
         <span id="commit-coverage"></span>

@@ -70,3 +70,10 @@ def test_empty_html_report_has_no_graph_snapshots():
     payload = json.loads(parser.blocks["report-data"])
 
     assert payload["commits"] == [] and payload["graphs"] == {}
+
+
+def test_workspace_report_links_back_to_analysis_and_includes_timeline():
+    parser = _ReportParser(HtmlReporter("demo", workspace=True).render(ReportModel(False, ())))
+
+    assert any(tag == "a" and attrs.get("href") == "/" for tag, attrs in parser.tags)
+    assert any(attrs.get("id") == "commit-track" for _, attrs in parser.tags)

@@ -9,8 +9,9 @@ from stratum.interface.reporters.json_reporter import report_payload
 
 
 class HtmlReporter:
-    def __init__(self, repository_name: str) -> None:
+    def __init__(self, repository_name: str, *, workspace: bool = False) -> None:
         self._repository_name = repository_name
+        self._workspace = workspace
 
     def render(self, report: ReportModel) -> str:
         payload = report_payload(report)
@@ -35,7 +36,10 @@ class HtmlReporter:
             f"default-src 'none'; style-src '{_source_hash(style)}'; script-src '{_source_hash(script)}'; "
             "base-uri 'none'; form-action 'none'"
         )
-        return template.substitute(style=style, script=script, payload=serialized, policy=policy)
+        navigation = '<a class="topbar-label" href="/">Yeni analiz</a>' if self._workspace else (
+            '<span class="topbar-label">Çevrimdışı rapor</span>'
+        )
+        return template.substitute(style=style, script=script, payload=serialized, policy=policy, navigation=navigation)
 
 
 def _source_hash(value: str) -> str:

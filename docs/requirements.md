@@ -34,7 +34,7 @@ raporlar üreten bir yazılım analiz aracıdır.
 - Otomatik kod düzeltme
 - Tüm Git dallarının ortak geçmişini analiz etme
 - Yapay zekâ ile öneri oluşturma
-- Flask veya başka bir canlı web sunucusu
+- İnternete açık web sunucusu veya barındırma
 - Çok büyük ve dağıtık depoların analizi
 
 ## 4. Başarı Ölçütleri

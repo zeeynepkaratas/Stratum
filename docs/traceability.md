@@ -3,7 +3,7 @@
 
 ## 1. Amac
 
-Bu belge v1.0.2'daki islevsel gereksinimleri
+Bu belge v1.0.2'deki islevsel gereksinimleri
 onlari karsilayan yazilim bilesenleri ve
 otomatik testlerle eslestirir.
 

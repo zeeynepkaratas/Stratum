@@ -173,6 +173,39 @@ const eventGroups = groupBy(data.events, event => event.commit_sha);
 const warningGroups = groupBy(data.warnings, warning => warning.commit_sha);
 const coverageByCommit = new Map(data.coverage.map(entry => [entry.commit_sha, entry]));
 
+function drawTimeline(index) {
+  const track = document.getElementById("commit-track");
+  const size = Math.min(9, data.commits.length);
+  document.getElementById("timeline").hidden = !size;
+  if (!size) return;
+
+  const start = Math.max(0, Math.min(index - 4, data.commits.length - size));
+  showText("timeline-range", `${start + 1}–${start + size} / ${data.commits.length} commit`);
+  const buttons = data.commits.slice(start, start + size).map((commit, offset) => {
+    const position = start + offset;
+    const changes = (eventGroups.get(commit.sha) ?? []).filter(event => event.status !== "ongoing");
+    const button = element("button", undefined, "commit-step");
+    button.type = "button";
+    button.dataset.index = position;
+    button.setAttribute("aria-pressed", position === index ? "true" : "false");
+    if (commit.active_count) button.classList.add("has-violations");
+    button.append(element("strong", `Commit ${position + 1}`), element("span", `${commit.active_count} aktif`));
+    if (changes.length) {
+      const summary = changes.map(event => `${event.rule_id} ${statusLabels[event.status].toLocaleLowerCase("tr")}`);
+      button.append(element("small", summary.join(", ")));
+    }
+    button.addEventListener("click", () => {
+      commitSelect.selectedIndex = position;
+      showCommit();
+      track.querySelector(`[data-index="${position}"]`).focus();
+    });
+    return button;
+  });
+  track.replaceChildren(...buttons);
+  const selected = buttons[index - start];
+  track.scrollLeft = selected.offsetLeft - buttons[0].offsetLeft - (track.clientWidth - selected.offsetWidth) / 2;
+}
+
 function showCommit() {
   const commit = data.commits[commitSelect.selectedIndex];
   const coverage = coverageByCommit.get(commit?.sha);
@@ -185,11 +218,15 @@ function showCommit() {
   document.getElementById("commit-unmatched").hidden = !unmatched.length;
   showText("commit-unmatched", `Katmansız modüller: ${unmatched.join(", ")}`);
   showText("event-count", `${events.length} olay`);
-  document.getElementById("events").replaceChildren(...(events.length
-    ? events.map(eventCard) : [element("p", "Bu commit’te ihlal olayı yok.", "empty")]));
+  const cards = events.map(eventCard);
+  const newest = events.findIndex(event => event.status === "new" || event.status === "reopened");
+  if (newest >= 0) cards[newest].open = true;
+  document.getElementById("events").replaceChildren(...(cards.length
+    ? cards : [element("p", "Bu commit’te ihlal olayı yok.", "empty")]));
   document.getElementById("warning-panel").hidden = !warnings.length;
   document.getElementById("warnings").replaceChildren(...warnings.map(warning => element("li", warning.message)));
   drawGraph(commit ? data.graphs[commit.sha] : undefined, events);
+  drawTimeline(commitSelect.selectedIndex);
 }
 
 showText("repository", `${data.repository || "Git deposu"} · ${data.history_complete ? "Tam geçmiş" : "Eksik geçmiş"}`);
@@ -201,6 +238,8 @@ for (const [index, commit] of data.commits.entries()) {
   commitSelect.append(element("option", `${index + 1}. ${commit.sha.slice(0, 7)} · ${shorten(message, 64)}`));
 }
 commitSelect.disabled = !data.commits.length;
-commitSelect.selectedIndex = data.commits.length - 1;
+commitSelect.selectedIndex = data.commits.reduce(
+  (best, commit, index) => best < 0 || commit.active_count >= data.commits[best].active_count ? index : best, -1,
+);
 commitSelect.addEventListener("change", showCommit);
 showCommit();

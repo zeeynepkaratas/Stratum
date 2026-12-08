@@ -45,7 +45,7 @@ Python modullerini kullanir.
 
 ## 4. Git Gecmisi
 
-v1.0.2'da first-parent commit gecmisi incelenir.
+v1.0.2'de first-parent commit gecmisi incelenir.
 
 Tum Git dallarinin ortak tarihcesi (tam DAG)
 analiz edilmez.
@@ -107,7 +107,7 @@ ayrica test edilmelidir.
 
 - Otomatik kaynak kodu duzeltme
 - Yapay zeka ile duzeltme onerisi
-- Canli web sunucusu
+- Internete acik web sunucusu ve barindirma
 - Buyuk dagitik depo analizi
 - Coklu programlama dili
 - Tum Git DAG gecmisi

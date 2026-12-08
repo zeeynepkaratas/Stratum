@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-58dp4Ajm+m6YTi2bSYf14yagPPI9Ef4wIRVrF0QxhH0='; script-src 'sha256-nxz3Mgq3IDqEyHeSQCMdrVpFtLUT8DjWlZnuC5Ya2C0='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-oNGQISCMZGQ72/XQKXU0DSauEcmmf5Pl6zYwNkXkahg='; script-src 'sha256-yu6d2twFiHidZgpWW9SxwJ8w7DQ+6mYLK35jPropGj4='; base-uri 'none'; form-action 'none'">
   <title>Stratum | Mimari analiz raporu</title>
   <style>:root {
   color-scheme: light;
@@ -41,6 +41,25 @@ h2 { font-size: 1.06rem; letter-spacing: -.012em; }
 select { max-width: 100%; min-width: 0; font: inherit; color: inherit; background: #f6f8fb; padding: 7px 9px; border: 1px solid #a9b8ca; border-radius: 6px; }
 select:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .commit-meta { display: flex; gap: 9px 24px; flex-wrap: wrap; color: var(--muted); font-size: .85rem; }
+.timeline-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin: 4px 0 7px; }
+.commit-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(112px, 1fr); gap: 7px; overflow-x: auto; padding: 3px 3px 7px; }
+.commit-step { font: inherit; color: inherit; background: #f6f8fb; border: 1px solid var(--border); border-top: 3px solid #90a5bd; border-radius: 6px; padding: 6px 8px; text-align: left; cursor: pointer; }
+.commit-step strong, .commit-step span, .commit-step small { display: block; }
+.commit-step strong { font-size: .87rem; }
+.commit-step span, .commit-step small { color: var(--muted); font-size: .74rem; }
+.commit-step small { min-height: 1.1em; }
+.commit-step.has-violations { border-top-color: var(--forbidden); }
+.commit-step[aria-pressed="true"] { border-color: var(--accent); background: #e3eefb; }
+.commit-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.setup { max-width: 900px; }
+.setup-form { display: grid; gap: 14px; padding: 22px; margin-top: 22px; }
+.setup-form label { display: grid; gap: 5px; font-weight: 650; }
+.setup-form input, .setup-form textarea { display: block; width: 100%; border: 1px solid #a9b8ca; padding: 9px 11px; border-radius: 6px; color: inherit; font: inherit; background: #f6f8fb; }
+.setup-form textarea { font-family: ui-monospace, monospace; font-weight: 400; font-size: .86rem; resize: vertical; }
+.setup-form button { width: fit-content; padding: 8px 14px; color: #fff; font: inherit; font-weight: 650; background: var(--accent); border: 1px solid var(--accent); border-radius: 6px; cursor: pointer; }
+.setup-form button.secondary { background: white; color: var(--accent); }
+.setup-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.form-error { margin-top: 14px; border-left: 4px solid var(--forbidden); padding: 9px 12px; color: #86172b; background: #fce5e9; overflow-wrap: anywhere; }
 .muted { color: var(--muted); font-size: .85rem; }
 .analysis-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .panel-head { padding: 16px 18px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -120,6 +139,10 @@ select:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
         <label id="commit-label" for="commit-select">İncelenen commit</label>
         <select id="commit-select"></select>
       </div>
+      <section id="timeline" aria-labelledby="timeline-title" hidden>
+        <div class="timeline-head"><h2 id="timeline-title">Commit zaman çizelgesi</h2><span id="timeline-range" class="muted"></span></div>
+        <div id="commit-track" class="commit-track"></div>
+      </section>
       <div class="commit-meta" aria-live="polite">
         <span id="commit-time"></span>
         <span id="commit-coverage"></span>
@@ -332,6 +355,39 @@ const eventGroups = groupBy(data.events, event => event.commit_sha);
 const warningGroups = groupBy(data.warnings, warning => warning.commit_sha);
 const coverageByCommit = new Map(data.coverage.map(entry => [entry.commit_sha, entry]));
 
+function drawTimeline(index) {
+  const track = document.getElementById("commit-track");
+  const size = Math.min(9, data.commits.length);
+  document.getElementById("timeline").hidden = !size;
+  if (!size) return;
+
+  const start = Math.max(0, Math.min(index - 4, data.commits.length - size));
+  showText("timeline-range", `${start + 1}–${start + size} / ${data.commits.length} commit`);
+  const buttons = data.commits.slice(start, start + size).map((commit, offset) => {
+    const position = start + offset;
+    const changes = (eventGroups.get(commit.sha) ?? []).filter(event => event.status !== "ongoing");
+    const button = element("button", undefined, "commit-step");
+    button.type = "button";
+    button.dataset.index = position;
+    button.setAttribute("aria-pressed", position === index ? "true" : "false");
+    if (commit.active_count) button.classList.add("has-violations");
+    button.append(element("strong", `Commit ${position + 1}`), element("span", `${commit.active_count} aktif`));
+    if (changes.length) {
+      const summary = changes.map(event => `${event.rule_id} ${statusLabels[event.status].toLocaleLowerCase("tr")}`);
+      button.append(element("small", summary.join(", ")));
+    }
+    button.addEventListener("click", () => {
+      commitSelect.selectedIndex = position;
+      showCommit();
+      track.querySelector(`[data-index="${position}"]`).focus();
+    });
+    return button;
+  });
+  track.replaceChildren(...buttons);
+  const selected = buttons[index - start];
+  track.scrollLeft = selected.offsetLeft - buttons[0].offsetLeft - (track.clientWidth - selected.offsetWidth) / 2;
+}
+
 function showCommit() {
   const commit = data.commits[commitSelect.selectedIndex];
   const coverage = coverageByCommit.get(commit?.sha);
@@ -344,11 +400,15 @@ function showCommit() {
   document.getElementById("commit-unmatched").hidden = !unmatched.length;
   showText("commit-unmatched", `Katmansız modüller: ${unmatched.join(", ")}`);
   showText("event-count", `${events.length} olay`);
-  document.getElementById("events").replaceChildren(...(events.length
-    ? events.map(eventCard) : [element("p", "Bu commit’te ihlal olayı yok.", "empty")]));
+  const cards = events.map(eventCard);
+  const newest = events.findIndex(event => event.status === "new" || event.status === "reopened");
+  if (newest >= 0) cards[newest].open = true;
+  document.getElementById("events").replaceChildren(...(cards.length
+    ? cards : [element("p", "Bu commit’te ihlal olayı yok.", "empty")]));
   document.getElementById("warning-panel").hidden = !warnings.length;
   document.getElementById("warnings").replaceChildren(...warnings.map(warning => element("li", warning.message)));
   drawGraph(commit ? data.graphs[commit.sha] : undefined, events);
+  drawTimeline(commitSelect.selectedIndex);
 }
 
 showText("repository", `${data.repository || "Git deposu"} · ${data.history_complete ? "Tam geçmiş" : "Eksik geçmiş"}`);
@@ -360,7 +420,9 @@ for (const [index, commit] of data.commits.entries()) {
   commitSelect.append(element("option", `${index + 1}. ${commit.sha.slice(0, 7)} · ${shorten(message, 64)}`));
 }
 commitSelect.disabled = !data.commits.length;
-commitSelect.selectedIndex = data.commits.length - 1;
+commitSelect.selectedIndex = data.commits.reduce(
+  (best, commit, index) => best < 0 || commit.active_count >= data.commits[best].active_count ? index : best, -1,
+);
 commitSelect.addEventListener("change", showCommit);
 showCommit();
 </script>
