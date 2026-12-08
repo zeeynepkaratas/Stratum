@@ -1,0 +1,71 @@
+name: Stratum architecture check
+description: Enforce Python layer boundaries and catch import cycles, with file and line annotations in pull requests.
+author: zeeynepkaratas
+branding:
+  icon: layers
+  color: blue
+
+inputs:
+  rules:
+    description: Path to the Stratum YAML rules. A relative path is resolved from the `repo` input.
+    default: stratum.yaml
+  repo:
+    description: Path to the Git repository to check.
+    default: .
+  allow-unmatched:
+    description: Pass when some modules match no layer (an empty module scope still fails).
+    default: "false"
+  language:
+    description: Output language, `en` or `tr`.
+    default: en
+  sarif-file:
+    description: Where to write the SARIF report for GitHub code scanning.
+    default: stratum.sarif
+  python-version:
+    description: Python version used to run Stratum.
+    default: "3.12"
+
+outputs:
+  sarif-file:
+    description: Path of the SARIF report.
+    value: ${{ inputs.sarif-file }}
+  sarif-written:
+    description: >-
+      `true` when the check produced a trustworthy result (exit code 0 or 1) and wrote the SARIF file.
+      Upload the SARIF only in that case; incomplete layer coverage or a configuration error writes none.
+    value: ${{ steps.check.outputs.sarif-written }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install Stratum
+      shell: bash
+      run: python -m pip install --disable-pip-version-check --quiet "$GITHUB_ACTION_PATH"
+    - name: Check architecture
+      id: check
+      shell: bash
+      env:
+        STRATUM_REPO: ${{ inputs.repo }}
+        STRATUM_RULES: ${{ inputs.rules }}
+        STRATUM_SARIF: ${{ inputs.sarif-file }}
+        STRATUM_LANG: ${{ inputs.language }}
+        STRATUM_ALLOW_UNMATCHED: ${{ inputs.allow-unmatched }}
+      run: |
+        rules="$STRATUM_RULES"
+        case "$rules" in
+          /* | [A-Za-z]:*) ;;
+          *) rules="$STRATUM_REPO/$rules" ;;
+        esac
+        arguments=(check --repo "$STRATUM_REPO" --rules "$rules" --sarif "$STRATUM_SARIF" --summary "$GITHUB_STEP_SUMMARY")
+        if [ "$STRATUM_ALLOW_UNMATCHED" = "true" ]; then arguments+=(--allow-unmatched); fi
+        status=0
+        stratum "${arguments[@]}" || status=$?
+        if [ "$status" -le 1 ] && [ -f "$STRATUM_SARIF" ]; then
+          echo "sarif-written=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "sarif-written=false" >> "$GITHUB_OUTPUT"
+        fi
+        exit "$status"

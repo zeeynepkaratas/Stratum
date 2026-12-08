@@ -22,6 +22,8 @@ class CommitReport:
 class ReportModel:
     history_complete: bool
     commits: tuple[CommitReport, ...]
+    # Layer names and glob patterns in rule-file order, so views can stack modules by layer.
+    layers: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
     @property
     def events(self) -> tuple[ViolationEvent, ...]:

@@ -120,3 +120,56 @@ def test_overlapping_globs_fail_when_a_local_module_matches_both_layers(tmp_path
 
     with pytest.raises(AnalysisError, match=r"stratum_demo\.ui\.view.*arayuz, veri"):
         config.coverage(("stratum_demo.ui.view",))
+
+
+ENGLISH_RULES = """version: 1
+package_roots: ["src"]
+layers:
+  arayuz: ["stratum_demo.ui", "stratum_demo.ui.*"]
+  is_mantigi: ["stratum_demo.service", "stratum_demo.service.*"]
+  veri: ["stratum_demo.data", "stratum_demo.data.*"]
+rules:
+  - id: K1
+    type: forbidden_dependency
+    source_layer: arayuz
+    target_layer: veri
+    except_source_modules: []
+    reason: "UI doğrudan veri katmanını tanımamalı."
+    fix: "Erişimi servis üzerinden yönlendir."
+  - id: K2
+    type: no_cycles
+    reason: "Karşılıklı import değişimi zorlaştırır."
+    fix: "Bağımlılık yönünü değiştir."
+"""
+
+
+def test_english_keys_build_the_same_configuration_as_turkish_keys(tmp_path):
+    path = tmp_path / "rules.yaml"
+    path.write_text(ENGLISH_RULES, encoding="utf-8")
+
+    english, turkish = YamlRuleSource().load(path), YamlRuleSource().load(DEMO_RULES)
+
+    assert english.package_roots == turkish.package_roots
+    assert dict(english.layer_patterns) == dict(turkish.layer_patterns)
+    assert [type(rule) for rule in english.rules] == [type(rule) for rule in turkish.rules]
+    assert [(rule.rule_id, rule.reason, rule.suggestion) for rule in english.rules] == [
+        (rule.rule_id, rule.reason, rule.suggestion) for rule in turkish.rules
+    ]
+
+
+@pytest.mark.parametrize(
+    ("original", "replacement", "message"),
+    [
+        ("version: 1", "surum: 1", "either Turkish or English keys"),
+        ("    reason: \"UI doğrudan veri katmanını tanımamalı.\"\n", "", r"rules\[1\]\.reason: expected"),
+        ("type: no_cycles", "type: cycles", r"known: dongu_yasagi, forbidden_dependency, no_cycles"),
+        ("    fix: \"Bağımlılık yönünü değiştir.\"\n", "    fix: x\n    gerekce: y\n", "unknown fields: gerekce"),
+    ],
+)
+def test_english_key_errors_use_english_field_names(tmp_path, original, replacement, message):
+    path = tmp_path / "rules.yaml"
+    assert original in ENGLISH_RULES
+    path.write_text(ENGLISH_RULES.replace(original, replacement, 1), encoding="utf-8")
+
+    with pytest.raises(AnalysisError, match=message):
+        YamlRuleSource().load(path)

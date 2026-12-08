@@ -19,6 +19,8 @@ jobs:
         include:
           - os: ubuntu-latest
             python: "3.11"
+          - os: ubuntu-latest
+            python: "3.12"
           - os: windows-latest
             python: "3.13"
     steps:
@@ -34,3 +36,15 @@ jobs:
         run: python -m pytest -q
       - name: Check the committed repository
         run: stratum check --repo . --rules stratum.yaml --no-cache
+
+  action:
+    name: Stratum GitHub Action on itself
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run the action from this repository
+        uses: ./
+        with:
+          rules: stratum.yaml

@@ -43,7 +43,7 @@ class AnalysisService:
                 reports.append(self._analyze_commit(commit, configuration, engine, tracker, include_graph=include_graph))
             except AnalysisError as error:
                 raise AnalysisError(f"Commit {commit.sha}: {error}") from error
-        return ReportModel(history.history_complete, tuple(reports))
+        return ReportModel(history.history_complete, tuple(reports), tuple(configuration.layer_patterns.items()))
 
     def _analyze_commit(
         self,

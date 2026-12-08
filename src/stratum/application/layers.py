@@ -1,6 +1,7 @@
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
+from typing import Literal
 
 from stratum.application.errors import AnalysisError
 
@@ -11,16 +12,12 @@ class LayerCoverage:
     matched_modules: int
     unmatched_modules: tuple[str, ...]
 
-    def problem(self, *, allow_unmatched: bool = False) -> str | None:
-        """Describe why rule results cannot be trusted as a clean result."""
+    def issue(self, *, allow_unmatched: bool = False) -> Literal["no_modules", "unmatched"] | None:
+        """Name the reason rule results cannot be trusted as a clean result, if any."""
         if self.total_modules == 0:
-            return "paket_kokleri altında hiç Python modülü bulunamadı; paket kökünü kontrol edin."
+            return "no_modules"
         if self.unmatched_modules and not allow_unmatched:
-            return (
-                f"{len(self.unmatched_modules)} modül hiçbir katmanla eşleşmedi: "
-                f"{', '.join(self.unmatched_modules)}. Katman desenlerini düzeltin "
-                "veya --allow-unmatched kullanın."
-            )
+            return "unmatched"
         return None
 
 

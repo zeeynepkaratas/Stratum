@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stratum | $title</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-content">
+      <span class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <path class="logo-top" d="M4 9.5 16 4l12 5.5L16 15z"/>
+          <path class="logo-mid" d="m4 16 12 5.5L28 16"/>
+          <path class="logo-low" d="m4 22.5 12 5.5 12-5.5"/>
+        </svg>
+        Stratum
+      </span>
+      <span class="topbar-label">$workspace</span>
+    </div>
+  </header>
+  <main class="shell setup">
+    <div class="overview-title">
+      <h1>$heading</h1>
+      <p>$intro</p>
+    </div>
+    $error
+    <form action="/analyze" method="post" class="panel setup-form">
+      <input type="hidden" name="token" value="$token">
+      <label>$repo_label<input name="repo" value="$repo" placeholder="$repo_placeholder" required></label>
+      <label>$limit_label<input name="limit" type="number" min="1" max="500" value="$limit" required></label>
+      <label>$rules_label<textarea name="rules" rows="15" spellcheck="false" required>$rules</textarea></label>
+      <p class="muted">$rules_hint</p>
+      <div class="setup-actions">
+        <button type="submit">$submit</button>
+        $demo_button
+      </div>
+    </form>
+  </main>
+</body>
+</html>
