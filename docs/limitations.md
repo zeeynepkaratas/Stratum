@@ -126,6 +126,8 @@ Dogrulama bolumlerinde ve
   Katman sirasini paket adlarindan tahmin eder
   (domain, services, adapters, entrypoints gibi).
   Adlari taninmayan katmanlar icin kural onermez.
+  data, db, storage, persistence ve repositories gibi veri erisimi
+  adlari bilerek siralanmaz; bu katmanlarin yonu elle yazilmalidir.
   Onerilen kurallar katidir; kullanmadan once gozden gecirilmelidir.
 - SARIF ciktisi yalnizca son commit'teki aktif ihlalleri icerir.
   Pull request'te satir uyarisi gorunmesi icin depoda

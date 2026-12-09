@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.1
+
+### Fixed
+- `stratum init` no longer guesses a direction for data-access layers (`data`, `db`, `database`,
+  `storage`, `persistence`, `repositories`). They are valid as the bottom layer of an n-tier design
+  and as an outer layer in Clean Architecture, so the starter rules now list them as unranked
+  instead of forbidding `service → data`. The bundled demo passes `init` + `check` again.
+- Documentation: removed the leftover requirement for a `v1` tag (the Action is used with a release
+  tag such as `@v1.1.1`) and updated the installation notes for v1.1.
+
+### Added
+- MIT license.
+
 ## 1.1.0
 
 ### Added

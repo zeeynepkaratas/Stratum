@@ -24,4 +24,4 @@ Kabul edildi ve v1.1'de uygulandı.
 
 ## Sonuçlar
 
-Pull request'te ihlal, ilgili import satırında code scanning uyarısı olarak görünür ve iş özeti sayfasında tablo halinde okunur. SARIF yüklemesi için depo herkese açık olmalı ya da GitHub Advanced Security etkin olmalıdır; özet her depoda çalışır. Başka depoların `uses: zeeynepkaratas/Stratum@v1` yazabilmesi için depo herkese açık olmalı ve `v1` etiketi yayımlanmalıdır. Davranış `tests/test_github_outputs.py` ile doğrulanır; Action, CI'daki `action` işinde Stratum'un kendi kurallarıyla çalıştırılır.
+Pull request'te ihlal, ilgili import satırında code scanning uyarısı olarak görünür ve iş özeti sayfasında tablo halinde okunur. SARIF yüklemesi için depo herkese açık olmalı ya da GitHub Advanced Security etkin olmalıdır; özet her depoda çalışır. Başka depoların Action'ı `uses: zeeynepkaratas/Stratum@v1.1.1` gibi yayımlanmış bir sürüm etiketiyle kullanabilmesi için depo herkese açık olmalıdır. Davranış `tests/test_github_outputs.py` ile doğrulanır; Action, CI'daki `action` işinde Stratum'un kendi kurallarıyla çalıştırılır.

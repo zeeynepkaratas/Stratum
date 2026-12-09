@@ -7,14 +7,13 @@ from stratum.application.ports import CommitSource
 
 # Conventional layer names ordered from the most stable (0) to the most concrete (3).
 # A lower layer must not import a higher one, which is the usual Clean Architecture direction.
+# Data-access names (data, db, storage, persistence, repositories) are deliberately left unranked:
+# in a classic n-tier design they are the bottom layer that services call, in Clean Architecture an
+# outer one, so any direction guessed for them would be wrong for half of the projects.
 _LAYER_RANKS = {
     **dict.fromkeys(("domain", "model", "models", "entities", "entity"), 0),
     **dict.fromkeys(("application", "services", "service", "service_layer", "usecases", "use_cases"), 1),
-    **dict.fromkeys(
-        ("infrastructure", "infra", "adapters", "adapter", "persistence", "repositories", "repository",
-         "data", "db", "database", "storage"),
-        2,
-    ),
+    **dict.fromkeys(("infrastructure", "infra", "adapters", "adapter"), 2),
     **dict.fromkeys(
         ("interface", "interfaces", "ui", "api", "cli", "web", "views", "entrypoints", "presentation",
          "controllers", "handlers"),

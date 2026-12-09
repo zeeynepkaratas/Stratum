@@ -5,6 +5,7 @@
 [![CI](https://github.com/zeeynepkaratas/Stratum/actions/workflows/ci.yml/badge.svg)](https://github.com/zeeynepkaratas/Stratum/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Dependencies: GitPython, PyYAML](https://img.shields.io/badge/deps-GitPython%20%C2%B7%20PyYAML-lightgrey)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **English** · [Türkçe](README.tr.md)
 
@@ -108,7 +109,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: stratum
-        uses: zeeynepkaratas/Stratum@v1.1.0
+        uses: zeeynepkaratas/Stratum@v1.1.1
         with:
           rules: stratum.yaml
       - if: ${{ !cancelled() && steps.stratum.outputs.sarif-written == 'true' }}
@@ -161,3 +162,7 @@ stratum check --repo . --rules stratum.yaml --no-cache
 
 Stratum started as a project for a software design and architecture course; v1.0.2 is the frozen
 course delivery ([releases/v1.0](releases/v1.0/README.md)).
+
+## License
+
+[MIT](LICENSE) © 2026 Zeynep Karataş
