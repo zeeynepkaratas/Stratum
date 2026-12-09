@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: stratum
-        uses: zeeynepkaratas/Stratum@v1.1.0
+        uses: zeeynepkaratas/Stratum@v1.1.1
         with:
           rules: stratum.yaml
       # Shows each violation on the importing line in the pull request diff.
