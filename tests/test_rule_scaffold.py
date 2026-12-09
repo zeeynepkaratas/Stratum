@@ -35,6 +35,20 @@ def test_clean_architecture_names_get_rules_from_stable_to_concrete_layers():
     )
 
 
+def test_data_access_names_get_no_guessed_direction():
+    # ui -> service -> data is a valid n-tier design; init must not flag service -> data.
+    draft = draft_rules([
+        "src/shop/ui/view.py",
+        "src/shop/service/orders.py",
+        "src/shop/data/db.py",
+        "src/shop/persistence/store.py",
+    ])
+
+    ranks = {layer.name: layer.rank for layer in draft.layers}
+    assert ranks["data"] is None and ranks["persistence"] is None
+    assert draft.forbidden == (("service", "ui"),)
+
+
 def test_flat_repositories_keep_support_packages_whole_and_collect_loose_modules():
     draft = draft_rules(["app.py", "setup.py", "tests/unit/test_app.py", "tests/conftest.py"])
 

@@ -98,8 +98,8 @@ dizinindeki `stratum-cache` klasöründedir. JSON çıktısı sürümlüdür (`s
 
 Örnek iş akışı: [examples/workflows/stratum.yml](examples/workflows/stratum.yml). İhlal varsa iş
 başarısız olur, çalıştırma sayfasında özet tablo görünür; code scanning etkinse her ihlal pull
-request'te ilgili import satırında uyarı olarak görünür. Göreli `rules` yolu `repo` girdisine göre çözülür. Katman kapsamı eksikse iş `2` ile başarısız olur, özet bunu açıkça yazar ve SARIF üretilmez; böylece boş bir rapor açık uyarıları kapatmaz. Başka depoların `zeeynepkaratas/Stratum@v1.1.0`
-kullanabilmesi için depo herkese açık olmalı ve `v1` etiketi yayımlanmalıdır.
+request'te ilgili import satırında uyarı olarak görünür. Göreli `rules` yolu `repo` girdisine göre çözülür. Katman kapsamı eksikse iş `2` ile başarısız olur, özet bunu açıkça yazar ve SARIF üretilmez; böylece boş bir rapor açık uyarıları kapatmaz. Başka depoların Action'ı `zeeynepkaratas/Stratum@v1.1.0` gibi yayımlanmış
+bir sürüm etiketiyle kullanabilmesi için depo herkese açık olmalıdır.
 
 ## Sekiz commit'lik demo
 
