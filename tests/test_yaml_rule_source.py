@@ -79,7 +79,7 @@ def test_source_exception_from_yaml_excludes_only_the_named_module(tmp_path):
         ('paket_kokleri: ["src"]', 'paket_kokleri: ["../src"]', "expected a repository-relative path"),
         ("id: K2", "id: K1", "duplicate rule ID"),
         ("tur: dongu_yasagi", "tur: bilinmeyen", "unknown rule type"),
-        ("hedef_katman: veri", "hedef_katman: bilinmeyen", "unknown layer"),
+        ("hedef_katman: Veri", "hedef_katman: bilinmeyen", "unknown layer"),
         ('    gerekce: "Karşılıklı import değişimi zorlaştırır."\n', "", "gerekce: expected a nonempty string"),
         ('"stratum_demo.data.*"', '"stratum_demo.ui.*"', "also belongs to layer"),
     ],
@@ -118,21 +118,21 @@ def test_overlapping_globs_fail_when_a_local_module_matches_both_layers(tmp_path
     path.write_text(demo.replace('"stratum_demo.data.*"', '"stratum_demo.*"'), encoding="utf-8")
     config = YamlRuleSource().load(path)
 
-    with pytest.raises(AnalysisError, match=r"stratum_demo\.ui\.view.*arayuz, veri"):
+    with pytest.raises(AnalysisError, match=r"stratum_demo\.ui\.view.*Arayüz, Veri"):
         config.coverage(("stratum_demo.ui.view",))
 
 
 ENGLISH_RULES = """version: 1
 package_roots: ["src"]
 layers:
-  arayuz: ["stratum_demo.ui", "stratum_demo.ui.*"]
-  is_mantigi: ["stratum_demo.service", "stratum_demo.service.*"]
-  veri: ["stratum_demo.data", "stratum_demo.data.*"]
+  Arayüz: ["stratum_demo.ui", "stratum_demo.ui.*"]
+  Servis: ["stratum_demo.service", "stratum_demo.service.*"]
+  Veri: ["stratum_demo.data", "stratum_demo.data.*"]
 rules:
   - id: K1
     type: forbidden_dependency
-    source_layer: arayuz
-    target_layer: veri
+    source_layer: Arayüz
+    target_layer: Veri
     except_source_modules: []
     reason: "UI doğrudan veri katmanını tanımamalı."
     fix: "Erişimi servis üzerinden yönlendir."

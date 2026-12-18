@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.2
+
+### Fixed
+
+- Dependency arrows that span intermediate rows now use a gutter outside the layer
+  bands. Routed arrows use a separate entry point from short vertical edges.
+- The HTML summary labels the active count as belonging to the last commit in both
+  Turkish and English.
+- The demo uses readable Turkish layer names. The Turkish README includes the full
+  demo YAML, and the offline report and its screenshot were regenerated.
+
 ## 1.1.1
 
 ### Fixed
