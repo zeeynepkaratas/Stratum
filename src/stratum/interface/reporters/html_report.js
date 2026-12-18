@@ -9,7 +9,7 @@ const messages = {
     eyebrow: "Mimari erozyon raporu",
     nav_new: "Yeni analiz", nav_offline: "Çevrimdışı rapor", theme_toggle: "Açık veya koyu tema",
     metric_commits: "İncelenen commit", metric_introduced: "Ortaya çıkan ihlal", metric_resolved: "Çözülen ihlal",
-    metric_active: "Şu an aktif", metric_lifetime: "Ortalama ömür",
+    metric_active: "Son commit’te aktif", metric_lifetime: "Ortalama ömür",
     lifetime_unit: n => `${n} commit`,
     history_complete: n => `Tam geçmiş · ${n} commit, kök commit'ten itibaren analiz edildi.`,
     history_partial: n => `Kırpılmış geçmiş · son ${n} commit. İlk commit'te zaten olan ihlaller “başlangıçta mevcut” sayılır.`,
@@ -50,7 +50,7 @@ const messages = {
     eyebrow: "Architecture erosion report",
     nav_new: "New analysis", nav_offline: "Offline report", theme_toggle: "Light or dark theme",
     metric_commits: "Commits analyzed", metric_introduced: "Violations introduced", metric_resolved: "Violations resolved",
-    metric_active: "Active now", metric_lifetime: "Average lifetime",
+    metric_active: "Active at last commit", metric_lifetime: "Average lifetime",
     lifetime_unit: n => `${n} commit${n === 1 ? "" : "s"}`,
     history_complete: n => `Complete history · ${n} commits analyzed from the root commit.`,
     history_partial: n => `Cropped history · last ${n} commits. Violations already present in the first commit count as “present at start”.`,
@@ -331,6 +331,7 @@ function drawLifelines(selected) {
 
 /* ---------- layered dependency graph ---------- */
 
+const arrowGutter = 18;
 const node = { width: 150, height: 30, gapX: 14, gapY: 14, label: 130, pad: 14 };
 
 // Layer membership comes from the analysis (Python fnmatch), so the graph uses the engine's own matching.
@@ -349,15 +350,18 @@ function graphLayout(modules, layerOf) {
   const positions = new Map();
   const sections = [];
   let top = node.pad;
+  let firstRow = 0;
   for (const [name, items] of rows) {
     const lines = Math.ceil(items.length / perRow);
     const height = lines * (node.height + node.gapY) + node.gapY;
     sections.push({ name, top, height, count: items.length });
     items.forEach((module, index) => {
       const x = node.label + (index % perRow) * (node.width + node.gapX) + node.width / 2;
-      const y = top + node.gapY + Math.floor(index / perRow) * (node.height + node.gapY) + node.height / 2;
-      positions.set(module, { x, y });
+      const row = Math.floor(index / perRow);
+      const y = top + node.gapY + row * (node.height + node.gapY) + node.height / 2;
+      positions.set(module, { x, y, row: firstRow + row });
     });
+    firstRow += lines;
     top += height + 8;
   }
   return { width, height: top + node.pad - 8, positions, sections };
@@ -371,7 +375,7 @@ function arrowMarker(type) {
   return marker;
 }
 
-function edgePath(start, end, paired) {
+function edgePath(start, end, paired, width) {
   if (start === end) {
     const { x, y } = start;
     return `M${x + node.width / 2 - 10} ${y - node.height / 2} c 26 -30, 40 10, 10 ${node.height / 2 + 2}`;
@@ -391,12 +395,14 @@ function edgePath(start, end, paired) {
   const offset = paired ? (down ? 14 : -14) : 0;
   const x1 = start.x + offset, y1 = start.y + (down ? halfH : -halfH);
   const x2 = end.x + offset, y2 = end.y + (down ? -halfH : halfH);
-  const bend = Math.max(24, Math.abs(y2 - y1) / 2);
-  if (Math.abs(dx) < 4 && Math.abs(dy) > node.height * 2.5) {
-    // Skips a band: swing through the gap between columns instead of crossing the nodes in between.
-    const swing = ((node.width + node.gapX) / 2) / 0.75;
-    return `M${x1} ${y1} C${x1 + swing} ${y1 + (down ? bend : -bend)}, ${x2 + swing} ${y2 - (down ? bend : -bend)}, ${x2} ${y2}`;
+  if (Math.abs(start.row - end.row) > 1) {
+    // Leave the source row before crossing to the clear margin beside the intermediate nodes.
+    const step = down ? node.gapY / 2 : -node.gapY / 2;
+    const corridor = width + arrowGutter * (paired && !down ? 1 / 3 : 1 / 2);
+    const entryX = paired ? x2 : x2 + node.gapX;
+    return `M${x1} ${y1} V${y1 + step} H${corridor} V${y2 - step} H${entryX} V${y2}`;
   }
+  const bend = Math.max(24, Math.abs(y2 - y1) / 2);
   return `M${x1} ${y1} C${x1} ${y1 + (down ? bend : -bend)}, ${x2} ${y2 - (down ? bend : -bend)}, ${x2} ${y2}`;
 }
 
@@ -419,8 +425,9 @@ function drawGraph(graph, events) {
   const forbiddenModules = new Set(active.filter(isForbidden).flatMap(event => event.modules));
   const edgeKeys = new Set(edges.map(edge => JSON.stringify(edge)));
   const { width, height, positions, sections } = graphLayout(modules, graph.layers ?? {});
-  const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": t("graph_aria") });
-  root.style.maxWidth = `${width * 1.15}px`;
+  const canvasWidth = width + arrowGutter;
+  const root = svg("svg", { viewBox: `0 0 ${canvasWidth} ${height}`, role: "img", "aria-label": t("graph_aria") });
+  root.style.maxWidth = `${canvasWidth * 1.15}px`;
   const definitions = svg("defs");
   definitions.append(...["normal", "cycle", "forbidden"].map(arrowMarker));
   root.append(definitions);
@@ -445,7 +452,7 @@ function drawGraph(graph, events) {
     else if (cycles.some(group => group.has(source) && group.has(target))) type = "cycle";
     const paired = edgeKeys.has(JSON.stringify([target, source]));
     const path = svg("path", {
-      class: `edge ${type}`, d: edgePath(positions.get(source), positions.get(target), paired),
+      class: `edge ${type}`, d: edgePath(positions.get(source), positions.get(target), paired, width),
       "marker-end": `url(#arrow-${type})`,
     });
     path.append(svg("title", {}, `${source} → ${target}`));

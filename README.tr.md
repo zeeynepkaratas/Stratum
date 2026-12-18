@@ -60,13 +60,15 @@ gözden geçir.
 surum: 1
 paket_kokleri: ["src"]
 katmanlar:
-  arayuz: ["stratum_demo.ui", "stratum_demo.ui.*"]
-  veri: ["stratum_demo.data", "stratum_demo.data.*"]
+  Arayüz: ["stratum_demo.ui", "stratum_demo.ui.*"]
+  Servis: ["stratum_demo.service", "stratum_demo.service.*"]
+  Veri: ["stratum_demo.data", "stratum_demo.data.*"]
 kurallar:
   - id: K1
     tur: yasak_bagimlilik
-    kaynak_katman: arayuz
-    hedef_katman: veri
+    kaynak_katman: Arayüz
+    hedef_katman: Veri
+    istisna_kaynak_moduller: []
     gerekce: "UI doğrudan veri katmanını tanımamalı."
     duzeltme: "Erişimi servis üzerinden yönlendir."
   - id: K2
@@ -98,7 +100,7 @@ dizinindeki `stratum-cache` klasöründedir. JSON çıktısı sürümlüdür (`s
 
 Örnek iş akışı: [examples/workflows/stratum.yml](examples/workflows/stratum.yml). İhlal varsa iş
 başarısız olur, çalıştırma sayfasında özet tablo görünür; code scanning etkinse her ihlal pull
-request'te ilgili import satırında uyarı olarak görünür. Göreli `rules` yolu `repo` girdisine göre çözülür. Katman kapsamı eksikse iş `2` ile başarısız olur, özet bunu açıkça yazar ve SARIF üretilmez; böylece boş bir rapor açık uyarıları kapatmaz. Başka depoların Action'ı `zeeynepkaratas/Stratum@v1.1.1` gibi yayımlanmış
+request'te ilgili import satırında uyarı olarak görünür. Göreli `rules` yolu `repo` girdisine göre çözülür. Katman kapsamı eksikse iş `2` ile başarısız olur, özet bunu açıkça yazar ve SARIF üretilmez; böylece boş bir rapor açık uyarıları kapatmaz. Başka depoların Action'ı `zeeynepkaratas/Stratum@v1.1.2` gibi yayımlanmış
 bir sürüm etiketiyle kullanabilmesi için depo herkese açık olmalıdır.
 
 ## Sekiz commit'lik demo
